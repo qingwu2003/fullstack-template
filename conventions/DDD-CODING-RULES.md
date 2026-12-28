@@ -5,7 +5,7 @@
 - 以业务需求和业务规则驱动领域模型设计，不从数据库表结构机械推导领域模型。
 - Domain 表达业务规则，Application 组织用例，Infrastructure 实现技术能力，Interfaces 处理外部交互。
 - 仅在存在明确业务职责或技术价值时引入额外对象、接口和抽象。
-- Maven 模块划分、模块职责、模块间依赖及边界隔离遵循 `MODULES.md`。
+- Maven 模块划分、模块职责、模块间依赖及边界隔离遵循 `BACKEND-MODULES.md`。
 - 本规范负责业务模块内部的 DDD 设计与编码约束，不重复定义 Maven 模块规范。
 - 具体技术框架、持久化方案、依赖注入方式及工程配置，以当前 backend 工程的实际技术规范为准。
 - 不为了形式上的 DDD 完整性机械创建 Aggregate、Domain Service、Factory、Repository、Port、DTO 或其他抽象。
@@ -17,7 +17,7 @@
 - Bounded Context 内部维护独立的领域模型和业务规则。
 - 不同 Bounded Context 可以使用相同的业务术语，但必须明确各自的语义和模型边界。
 - 不直接复用其他 Bounded Context 的 Domain Entity、Aggregate 或 Repository 来完成本上下文的业务操作；需要协作时，通过明确的业务契约获取所需信息或请求对方执行操作。
-- 跨上下文协作的模块依赖、公开接口和通信方式遵循 `MODULES.md`；Application 负责组织本上下文的用例流程。
+- 跨上下文协作的模块依赖、公开接口和通信方式遵循 `BACKEND-MODULES.md`；Application 负责组织本上下文的用例流程。
 - 不因为两个业务对象名称相同，就默认共享同一个领域对象。
 - 不得为了减少代码重复而将某个 Bounded Context 的领域模型直接抽取到公共技术模块。
 - 跨上下文的数据传递应使用明确的契约，不直接暴露内部领域对象图。
@@ -166,7 +166,7 @@ Domain 应尽量保持技术无关。
 - 不直接承担事务管理和用例流程编排。
 - 不将框架类型作为领域模型的组成部分。
 
-如果项目确实需要允许 Domain 使用特定框架注解或技术能力，必须在项目技术规范和 `ARCHITECTURE-TESTS.md` 中明确允许范围，不得默认扩大 Domain 的技术依赖。
+如果项目确实需要允许 Domain 使用特定框架注解或技术能力，必须在项目技术规范和 `BACKEND-ARCHITECTURE-TESTS.md` 中明确允许范围，不得默认扩大 Domain 的技术依赖。
 
 ---
 
@@ -295,7 +295,7 @@ Repository 表达 Domain 对 Aggregate 持久化能力的需求。
 | 角色 | 命名 | 示例 |
 |---|---|---|
 | Repository 接口 | `XxxRepository` | `TenantRepository`、`UserRepository` |
-| Repository 实现 | `Xxx<技术>Repository` | `TenantJdbcRepository`、`UserJpaRepository` |
+| Repository 实现 | `<技术>XxxRepository`（技术前缀 + `Repository`） | `JdbcTenantRepository`、`JdbcUserRepository` |
 
 规则：
 
@@ -370,7 +370,7 @@ Port / Adapter 用于隔离 Application 与外部系统或可替换的技术能�
 - Adapter 可以封装外部系统客户端、技术 SDK、协议转换及必要的数据映射。
 - Adapter 不应承担本应由 Application 或 Domain 负责的业务决策。
 - 不得将外部系统的数据模型直接泄漏到 Domain。
-- Adapter 的具体组织方式遵循 `MODULES.md` 中的模块内部结构约定。
+- Adapter 的具体组织方式遵循 `BACKEND-MODULES.md` 中的模块内部结构约定。
 
 ### 9.3 Port / Adapter 与 Repository 的关系
 
@@ -405,7 +405,7 @@ Port / Adapter 用于隔离 Application 与外部系统或可替换的技术能�
 
 - 契约应使用技术中性、业务中性的词汇。
 - 不得将特定业务模块的领域概念引入共享技术能力契约。
-- 依赖方向必须符合 `MODULES.md`。
+- 依赖方向必须符合 `BACKEND-MODULES.md`。
 - 契约应保持小而稳定，避免形成无法治理的公共接口集合。
 - 如果契约逐渐包含明确的业务语义，应重新评估其归属，优先由消费方业务模块定义自己的 Application Port。
 
@@ -589,7 +589,7 @@ Domain Model 与 Persistence Model 不要求一一对应。
 | Domain | 领域事件 | `Event` | `CaseOrganizedEvent` | 表达当前上下文内的领域事实 |
 | Domain | 仓储接口 | `Repository` | `CaseFileRepository` | 面向 Aggregate Root 的持久化抽象 |
 | Infrastructure | 持久化对象 | `DO` | `MedicalRecordDO` | 对应数据库或持久化结构 |
-| Infrastructure | 仓储实现 | 技术前缀 + `Repository` | `CaseFileJdbcRepository` | 实现 Domain Repository |
+| Infrastructure | 仓储实现 | 技术前缀 + `Repository` | `JdbcCaseFileRepository` | 实现 Domain Repository |
 | Infrastructure | DAO | `DAO` | `CaseFileDAO` | 数据访问组件 |
 | Infrastructure | 外部系统客户端 | `Client` | `TranslationClient` | 封装外部系统 API 调用 |
 | Infrastructure | Port 适配器实现 | `Adapter` | `TranslationAdapter`、`AIModelAdapter` | 实现 Application 定义的 Port |
@@ -728,7 +728,7 @@ Interfaces 应依据明确的异常语义映射外部错误响应，不应把所
 - 共享内容必须有明确的共同语义、维护责任和变更协调机制。
 - 不将 Shared Kernel 作为跨上下文复用领域模型的默认方案。
 - 不得将普通技术工具、DTO、基础类或公共代码集合称为 Shared Kernel。
-- Shared Kernel 是否需要独立 Maven 模块，以及模块依赖如何组织，遵循 `MODULES.md`。
+- Shared Kernel 是否需要独立 Maven 模块，以及模块依赖如何组织，遵循 `BACKEND-MODULES.md`。
 - Shared Kernel 的变更应评估所有相关 Bounded Context 的影响。
 
 ---
@@ -763,13 +763,13 @@ Interfaces 应依据明确的异常语义映射外部错误响应，不应把所
 
     Application Service = 全部业务规则的集中处理器
 
-模块循环依赖、跨模块直接访问内部实现、绕过模块公开接口等问题，遵循 `MODULES.md`，本节不重复定义。
+模块循环依赖、跨模块直接访问内部实现、绕过模块公开接口等问题，遵循 `BACKEND-MODULES.md`，本节不重复定义。
 
 ---
 
 ## 18. 设计决策优先级
 
-先遵守 `MODULES.md` 已确定的模块边界和依赖约束，再在当前模块内部进行 DDD 设计。
+先遵守 `BACKEND-MODULES.md` 已确定的模块边界和依赖约束，再在当前模块内部进行 DDD 设计。
 
 模块内部的设计顺序：
 
@@ -786,7 +786,7 @@ Interfaces 应依据明确的异常语义映射外部错误响应，不应把所
 
 遇到业务规则不明确、Aggregate 边界不清晰或跨上下文协作方式不明确的情况，应先澄清业务语义并完成领域设计，不得直接通过编码掩盖设计问题。
 
-具体模块划分和模块间依赖遵循 `MODULES.md`；架构约束的自动化验证遵循 `ARCHITECTURE-TESTS.md`。
+具体模块划分和模块间依赖遵循 `BACKEND-MODULES.md`；架构约束的自动化验证遵循 `BACKEND-ARCHITECTURE-TESTS.md`。
 
 具体 API 契约遵循 `API-FACTS.md`，不得在领域编码规范中另行维护 API 契约正本。
 

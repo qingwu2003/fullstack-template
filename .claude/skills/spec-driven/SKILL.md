@@ -21,11 +21,13 @@ description: 统一业务变更生命周期管理 Skill。负责需求澄清、�
 |---|---|---|
 | `spec-driven` | 变更生命周期、业务行为基线、门禁、任务记录、验证记录、归档 | proposal / delta specs / tasks / verification |
 | `fullstack-dev` | 识别跨工程影响、拆分与协调前后端及测试、组织联调和端到端验收 | 跨工程协调结果、依赖与联调结论 |
+| `backend-bootstrap` | `backend/` 空工程或部分初始化的工程骨架初始化 | backend 父 POM、模块骨架、架构测试与 `backend/CLAUDE.md` |
 | `ddd-design` | 后端领域建模与后端技术设计 | 后端设计内容，汇总到当前 Change 的 design.md |
 | `ddd-coding` | 后端编码与后端测试 | backend Project 代码及测试 |
+| `frontend-bootstrap` | `frontend/` 空工程或部分初始化的工程骨架初始化 | frontend Vite 工程骨架、`src/` 最小结构、`frontend/CLAUDE.md` |
 | `feature-dev` | 前端功能设计与实现 | frontend Project 代码及测试 |
 | `backend-integration` | 前后端 API 契约核对、接口接入和联调 | 接口接入与联调结果 |
-| `prototype-sync` | 按约定同步或维护前端原型 | 原型及同步结果 |
+| `prototype-sync` | 将已配置原型项目的增量变更同步到宿主前端实现（未配置原型关系时直接退出） | 原型及同步结果 |
 | `test-dev` | 测试策略、测试用例、自动化测试、执行、缺陷验证和报告 | testing Project 测试资产与测试报告 |
 
 具体 Skill 名称及其职责以项目实际安装的 Skill 为准。不得因本表而虚构不存在的 Skill。
@@ -98,8 +100,8 @@ API 契约变更必须遵守以下原则：
 
 ### 2.3 各档最小阶段线
 
-- 轻量：精简 Proposal → 少量 Tasks → Apply → 最小 Verify → 汇报/归档。
-- 标准：Proposal → Delta Specs → 必要的 Design → Tasks → Apply → Verify → 用户确认后归档。
+- 轻量：Explore（可简化）→ 精简 Proposal → 必要的 Delta Spec（无业务行为变化可免）→ 少量 Tasks → Apply → 最小 Verify → 汇报/归档。
+- 标准：Explore → Proposal → Delta Specs → 必要的 Design → Tasks → Apply → Verify → 用户确认后归档。
 - 重大：Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Archive；Proposal、Spec、Design、Tasks 分阶段确认。
 
 不得为形式完整而补造无信息量的文档。
@@ -125,7 +127,7 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 3. Spec：以 ADDED / MODIFIED / REMOVED 表达可观察的业务行为变化。
 4. Design：调用受影响工程对应的专业 Skill，形成跨工程设计汇总。
 5. Tasks：拆成可独立实施和验证的任务，明确所属 Project、依赖、责任 Skill、完成条件和验证方式。
-6. Apply：按依赖顺序调用专业 Skill 实施；任务状态反映真实进度。
+6. Apply：按依赖顺序调用专业 Skill 实施；任务状态反映真实进度。空或部分初始化的工程先完成工程初始化（`backend-bootstrap` / `frontend-bootstrap` / `test-dev` 空工程方案），初始化属于工程准备，不改变业务行为。
 7. Verify：逐条核对 Spec、任务、代码、测试和端到端业务链路。
 8. Archive：将 Delta 合并到正式 Spec，封存 Change。
 
@@ -141,10 +143,10 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 
 按影响范围选择专业 Skill：
 
-- backend：需要领域建模/后端技术设计时调用 `ddd-design`；后端实施调用 `ddd-coding`。
-- frontend：前端页面、交互和功能实施调用 `feature-dev`；涉及原型同步时调用 `prototype-sync`。
+- backend：需要领域建模/后端技术设计时调用 `ddd-design`；后端实施调用 `ddd-coding`；`backend/` 工程为空或部分初始化时调用 `backend-bootstrap`。
+- frontend：前端页面、交互和功能实施调用 `feature-dev`；涉及原型同步时调用 `prototype-sync`；`frontend/` 工程为空或部分初始化时调用 `frontend-bootstrap`。
 - frontend ↔ backend API：调用 `backend-integration` 核对契约、接入和联调。
-- testing：测试策略、用例、自动化、执行与缺陷验证调用 `test-dev`。
+- testing：测试策略、用例、自动化、执行与缺陷验证调用 `test-dev`；`testing/` 工程为空或部分初始化时由 `test-dev` 按空工程方案先行初始化测试工程骨架。
 - 多 Project 协调：由 `fullstack-dev` 负责识别依赖、组织顺序、跟踪联调与端到端验收。
 
 如果某个 Skill 不存在、不可调用或职责不匹配，停止该专业环节并向用户说明，不得假装已经调用。
@@ -152,8 +154,7 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 ### 4.2 跨 Project 任务规则
 
 - 一个业务 Change 覆盖所有受影响 Project。
-- 每项任务必须标明 `Project`：`frontend`、`backend`、`testing` 或 `shared`。
-- `shared` 仅用于根目录级规范、跨工程契约或协调任务，并说明具体文件归属；不得用 `shared` 隐藏实际属于某个 Project 的工程任务。
+- 每项任务必须标明 `Project`（取值与 `shared` 使用规则见 `spec-driven/templates/tasks.md` Writing Rules），不得用 `shared` 隐藏实际属于某个 Project 的工程任务。
 - 任务还应标明责任 Skill、前置依赖、产出、完成条件和验证方式。
 - API 契约变更必须明确契约事实源、变更内容、兼容策略及前后端同步任务。
 - API 契约事实源固定为 `conventions/API-FACTS.md`，不得在不同 Change 中重新选择或建立并行事实源。
@@ -169,7 +170,7 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 | 档位 | 门禁 |
 |---|---|
 | 轻量 | 开工前一句话确认；完成后汇报 |
-| 标准 | Proposal 与 Delta Spec 分阶段确认；涉及独立 Design 时确认设计；归档前确认 |
+| 标准 | Proposal 与 Delta Spec 分阶段确认；Design 非必需（需要时按工作流不额外增加确认门禁）；归档前确认 |
 | 重大 | Proposal、Spec、Design、Tasks 四阶段逐一确认；归档前确认 |
 
 一个阶段的批准不自动延伸到其他阶段。

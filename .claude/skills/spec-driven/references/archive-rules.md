@@ -255,9 +255,10 @@ API 契约的唯一正式事实源为：
 11. 根据实际后端实现和验证结果更新 API-FACTS（如适用）。
 12. 同步前端 API-CONTRACT（如适用）。
 13. 检查正式 Spec 和 API 契约更新结果。
-14. 更新 Proposal 状态为 `archived`。
-15. 将 Change 目录移动至 `changes/archive/`。
-16. 检查归档目录及正式 Spec 更新结果。
+14. 归档前置检查通过后，将 Proposal 状态更新为 `archiving`。
+15. 将 Change 目录移动至 `changes/archive/`，并确认移动成功。
+16. 目录移动成功后，更新 Proposal 状态为 `archived`。
+17. 检查归档目录及正式 Spec 更新结果。
 
 ### 7.1 失败处理
 

@@ -82,9 +82,10 @@ description: 根据已经确认的 DDD 设计实现 Java 后端业务代码。�
 优先检查：
 
 - `CLAUDE.md`
-- `conventions/MODULES.md`
+- `conventions/BACKEND-MODULES.md`
 - `conventions/DDD-CODING-RULES.md`
-- `conventions/ARCHITECTURE-TESTS.md`
+- `conventions/BACKEND-ARCHITECTURE-TESTS.md`
+- `conventions/OPEN-SOURCE-VERSIONS.md`
 - 其他与本次任务直接相关的项目规范
 
 以上文件以当前项目实际存在的内容为准，不得假设未存在的文件必然存在。
@@ -205,13 +206,7 @@ description: 根据已经确认的 DDD 设计实现 Java 后端业务代码。�
 
 ### 5.1 依赖方向
 
-- Domain 不依赖 Application、Interfaces 和 Infrastructure。
-- Application 可以依赖 Domain。
-- Application 通过约定的抽象访问外部能力。
-- Infrastructure 实现 Repository、Port 和其他技术适配能力。
-- Interfaces 负责外部请求与应用用例之间的转换。
-- 不得为了方便调用而绕过模块边界。
-- 不得让底层技术细节泄漏到 Domain。
+层间依赖方向与禁止项以 `conventions/BACKEND-MODULES.md` §6.1 为唯一权威（`domain` 不依赖 `application`/`interfaces`/`infrastructure`；`application` 不依赖 `infrastructure`；`interfaces` 只经 Application 用例）；编码时不得为方便调用绕过模块边界或让技术细节泄漏到 Domain。
 
 ### 5.2 实现前检查
 
@@ -232,107 +227,24 @@ description: 根据已经确认的 DDD 设计实现 Java 后端业务代码。�
 
 ## 6. Domain 编码规则
 
-### 6.1 Aggregate 与领域行为
+Domain 层的对象边界、Aggregate/Entity/Value Object、Domain Service、Domain Event 的规则以 `conventions/DDD-CODING-RULES.md` 为准：
 
-- 按照已确认的领域设计实现 Aggregate Root。
-- Aggregate Root 负责维护自身 Aggregate 的业务不变量。
-- 通过表达业务意图的领域方法修改状态。
-- 不得绕过领域行为直接修改 Aggregate 内部状态。
-- 不得将核心业务规则全部放入 Application Service。
-- 不得为了方便持久化而改变领域模型的语义。
-- 不得让一个 Aggregate 直接修改另一个 Aggregate 的内部状态。
+- Entity / Value Object：§3、§5
+- Aggregate / Aggregate Root 与业务不变量：§4
+- Domain Service / Factory：§7
+- Domain Event / Integration Event：§10
+- 跨 Aggregate 协作：§11
+- 命名与后缀：§13.1
 
-### 6.2 Entity 与 Value Object
-
-- Entity 通过身份标识表达领域身份。
-- Value Object 表达具有明确业务语义的值。
-- Entity、Aggregate、Value Object 的命名和后缀遵循项目规范。
-- Value Object 默认保持不可变。
-- 避免公开任意 Setter。
-- 不得通过外部可变接口破坏 Value Object 的值语义。
-- 不得为了符合 DDD 形式，将每个基本类型字段都包装成 Value Object。
-- 不得为了减少对象数量，将具有独立业务含义的概念全部保留为基本类型。
-- 不要求每个 Aggregate 都包含多个 Entity。
-- 对象创建、状态修改和方法可见性遵循项目规范，并确保业务不变量得到保护。
-
-### 6.3 Domain Service
-
-只有当某项领域规则确实不适合归属单一 Entity、Value Object 或 Aggregate 时，才考虑 Domain Service。
-
-不得：
-
-- 将普通 CRUD 包装成 Domain Service。
-- 将 Application Service 改名为 Domain Service。
-- 为了符合 DDD 形式而机械创建 Domain Service。
-- 将数据库访问、HTTP 调用、消息发送等基础设施行为直接放入 Domain Service。
-- 在 Domain Service 中直接依赖 Infrastructure 实现。
-
-Domain Service 的实例化、依赖注入和生命周期遵循项目规范。不得在 Application Service 中随意手工创建依赖容器管理的 Domain Service。
-
-### 6.4 Domain Event
-
-- Domain Event 表达已经发生的领域事实。
-- 事件名称体现已经发生的业务事实，而不是待执行的命令。
-- 是否产生事件由领域行为和已确认的设计决定。
-- 不得为每个方法调用或状态修改机械创建 Domain Event。
-- Domain Event 不等于消息系统中的可靠消息。
-- Domain 不直接调用 MQ、HTTP、数据库或外部 SDK。
-
-### 6.5 领域模型复杂度
-
-- 领域模型的复杂度应与真实业务规则相匹配。
-- 不为了体现 DDD 而引入不必要的抽象。
-- 不为了减少类数量而将复杂业务规则塞进一个大类。
-- 不要求每个领域行为都使用 Domain Service。
-- 不要求每个对象都配套创建 Factory、Repository 或专用接口。
+编码时仍需注意的实现约束：按已确认设计实现 Aggregate Root，通过业务方法改状态，不绕过领域行为直接修改内部状态；不为了持久化方便改变领域模型语义；不为了形式完整而机械创建 Value Object、Domain Service 或实体类。
 
 ---
 
 ## 7. Application Service 编码规则
 
-Application Service 负责执行 Use Case，而不是重新实现领域模型。
+Application Service 的职责边界、可做/不可做事项、校验规则归属与服务组织以 `conventions/DDD-CODING-RULES.md` §5、§6 为准。
 
-### 7.1 允许的职责
-
-Application Service 可以：
-
-- 加载和保存 Aggregate。
-- 调用 Aggregate 的领域行为。
-- 协调多个 Aggregate。
-- 调用 Domain Service。
-- 调用 Repository、Port、Client 等依赖。
-- 组织 Use Case 的执行顺序。
-- 执行 Use Case 级别的授权检查和流程前置条件检查。
-- 管理 Use Case 所需的事务。
-- 协调应用层异常和执行结果。
-- 将领域结果转换为 Application 层 DTO。
-- 协调领域事件的后续处理。
-
-### 7.2 禁止的职责
-
-Application Service 不应：
-
-- 复制 Domain Model 已负责维护的业务不变量。
-- 直接修改 Aggregate 内部状态，绕过领域行为。
-- 将复杂业务规则实现为大量条件分支，取代 Domain Model。
-- 直接访问 DAO、ORM、数据库连接或其他 Infrastructure 实现。
-- 为了形式完整而机械创建 Manager、CommonService 或多个无意义的服务层。
-- 因为涉及多个对象，就自动引入流程引擎或新的架构模式。
-
-### 7.3 校验规则归属
-
-- 请求格式、必填字段、长度和格式等协议级校验，放在 Interfaces 或输入校验层。
-- 业务不变量和领域状态迁移约束，由 Domain Model 负责最终保护。
-- 当前用户是否有权执行某个 Use Case，由应用授权机制或 Application 层协调。
-- 资源是否存在、当前流程是否允许执行等规则，根据业务语义由 Application 协调查询，并由 Domain 在状态变更时保护必要的不变量。
-- 不得将所有校验都放进 Domain，也不得将所有业务规则都放进 Application。
-
-### 7.4 服务结构
-
-- 一个 Use Case 可以由一个 Application Service 方法实现。
-- 不要求每个 Use Case 都对应一个独立的 Service 类。
-- 不使用机械的接口加实现类结构，除非项目规范明确要求。
-- 不创建职责不清的万能 CommonService、Manager 或重复服务层。
+编码时遵循：Application Service 按 Use Case 编排流程，不重写领域规则、不绕过 Aggregate、不直接访问 DAO/ORM；不使用无意义的 Manager/CommonService 包装；事务边界与一致性见 §8。
 
 ---
 
@@ -380,31 +292,12 @@ Application Service 不应：
 
 ## 9. Repository 与查询实现
 
-### 9.1 Repository 职责
+Repository 的定义位置、命名、持久化职责和实现约束以 `conventions/DDD-CODING-RULES.md` §8 为准（Repository 面向 Aggregate Root；Domain Repository 由 Infrastructure 实现；接口不暴露 ORM/SQL 细节；不为每张表建 Repository）。
 
-- Repository 面向 Aggregate Root，负责领域对象的持久化访问抽象。
-- Repository 的定义位置遵循项目已确认的分层约定。
-- Repository 的具体实现位于 Infrastructure。
-- Repository 不应暴露 ORM、SQL、数据库连接等基础设施细节。
-- 不为 Aggregate 内部 Entity 默认创建独立 Repository。
-- 不得仅因为数据库存在一张表，就机械创建一个 Repository。
+编码时遵循：
 
-### 9.2 Repository 使用
-
-- Application Service 通过项目约定的 Repository 抽象访问 Aggregate。
-- Controller 或 Interfaces 不得直接调用 Repository。
-- Application Service 不得绕过 Repository 抽象直接访问 DAO。
-- Domain Model 不得依赖 Repository 的 Infrastructure 实现。
-- Repository 的具体包路径、命名和实现方式遵循项目规范。
-
-### 9.3 查询职责
-
-- 面向 Aggregate 的持久化访问遵循 Repository 约定。
-- 面向列表、报表、管理页面或只读投影的查询，可以根据项目设计使用专门的查询实现。
-- 不要求所有查询都必须先加载完整 Aggregate。
-- 不得仅因为查询复杂就自动引入 CQRS。
-- 查询结果不得将 Persistence Model 直接暴露给 API 或 Domain。
-- 查询实现必须遵守项目既有的权限、租户隔离和数据访问约束。
+- Application Service 通过 Repository 访问 Aggregate；Controller/Interfaces 不得直接调用 Repository。
+- 面向列表、报表或只读投影的查询可使用专门的查询实现，不强制加载完整 Aggregate；查询结果的对外交付边界见 §18。
 
 ---
 
@@ -412,15 +305,9 @@ Application Service 不应：
 
 ### 10.1 通用规则
 
-- Persistence、ORM、DAO、SQL 和数据库访问细节只存在于 Infrastructure。
-- Domain 不依赖 ORM、JDBC、SQL、数据库驱动、Persistence Entity 或 DAO。
-- 复用项目已有的持久化组件和工具。
-- 不得为了完成单个需求而重复实现已有的持久化能力。
-- Persistence Model 与 Domain Model 不要求一一对应。
-- 可以通过 Mapper、Repository 或 Adapter 完成必要的对象映射。
-- 不得将 Persistence Model 直接作为 Domain Model 或 API Response。
-- 物理数据库设计遵循已确认的数据设计和项目建表规范。
-- 不得通过修改数据库结构来掩盖领域模型或业务规则的问题。
+持久化职责边界、Persistence Model 与 Domain Model 的关系以 `conventions/DDD-CODING-RULES.md` §8.2、§12.4 为准（持久化实现只在 Infrastructure；Domain 不依赖 ORM/JDBC/DAO；Persistence Model 不直接作为 Domain Model 或 API 响应）。
+
+编码时遵循：复用项目已有的持久化组件与工具；物理数据库设计遵循已确认的数据设计和项目建表规范；不得通过修改数据库结构来掩盖领域模型或业务规则的问题。
 
 ### 10.2 数据库结构实现
 
@@ -469,40 +356,7 @@ Application Service 不应：
 
 ## 11. 跨层对象：View、DTO 与 Domain Model
 
-### 11.1 对象职责
-
-| 对象 | 所属层 | 职责 |
-|---|---|---|
-| View | Interfaces | 接口请求和响应结构 |
-| DTO | Application | 用例输入和输出 |
-| Entity | Domain | 具有身份的领域对象 |
-| Aggregate | Domain | 维护聚合内业务不变量 |
-| Value Object | Domain | 表达具有明确业务语义的值 |
-| Persistence Model / DO | Infrastructure | 数据持久化映射 |
-
-不得将这些对象的职责混为一谈。
-
-不要求每一层都机械地创建一组字段完全相同的对象。
-
-### 11.2 转换责任
-
-- Interfaces 负责请求解析、协议级校验，以及 View 到 Application DTO 的必要转换。
-- Application 负责组织用例参数和返回结果。
-- Application 在适当位置创建 Domain Value Object。
-- Value Object 自身负责维护领域约束和创建条件。
-- Aggregate Root 负责保护自身业务不变量。
-- Infrastructure 负责 Persistence Model 与 Domain Model 之间必要的映射。
-- Interfaces 负责将 Application DTO 转换为接口响应 View。
-- 不得让 Domain VO、Aggregate 或 Persistence Model 为了减少转换而穿透到不属于它们的边界。
-
-### 11.3 避免过度转换
-
-- 不得仅为了形式完整而机械创建 View、DTO、Persistence Model 等多层重复对象。
-- 不得让 Controller 直接依赖 Domain 内部的 Entity、Aggregate 或 Value Object，除非项目规范明确允许特定类型。
-- 不得让 Domain 依赖 API DTO 或 Persistence Model。
-- DTO 的数量和结构应由边界隔离需求、复用需求和项目规范决定。
-- 简单参数可以根据项目规范直接使用基本类型，不必强制创建包装对象。
-- 是否允许接口层直接使用领域枚举等类型，遵循项目架构测试和编码规范。
+对象边界、转换责任与跨层对象规则以 `conventions/DDD-CODING-RULES.md` §12、§13 为准（View/DTO/Domain Model/Persistence Model 的职责与命名；Domain Model 不直接暴露给外部 API；不为分层完整机械创建多层重复对象；简单参数可直接使用基本类型）。
 
 ---
 
@@ -582,27 +436,12 @@ Client 负责封装既定的模块 API、远程服务或外部系统访问方式
 - 不要求每个 Client 都机械地配套创建一组接口和 Adapter。
 - 不得通过 Client 绕过模块边界、租户隔离、权限检查或既定调用契约。
 
-### 13.2 Port
+### 13.2 Port 与 Adapter
 
-Port 用于隔离当前层对外部能力的依赖。
+Port / Adapter 的定义位置、职责、实现约束与空实现规则以 `conventions/DDD-CODING-RULES.md` §9 为准（Port 定义在 Application 层、不定义 Domain Port；Adapter 位于 Infrastructure；不为每个外部调用机械创建 Port/Adapter；不得将外部模型传播到 Domain）。
 
-- Port 的定义位置遵循已确认的项目分层规范。
-- 如果项目约定 Port 统一定义在 Application 层，应遵循该约定。
-- 不得在项目禁止的层次定义 Port。
-- Infrastructure 负责实现相应 Port。
-- 不得将所有 Repository、Client、工具类和技术接口统一改造成 Port。
-- 不得为了形式完整而为每个外部调用都创建 Port。
-- 具体包路径和命名遵循项目规范。
 
-### 13.3 Adapter
-
-- Adapter 负责将外部能力适配为当前系统约定的接口。
-- Adapter 应隔离外部协议、数据结构和技术细节。
-- 不得将外部系统模型直接传播到 Domain。
-- 不得通过 Adapter 绕过模块依赖方向。
-- 不得仅为了增加抽象层而创建没有实际转换或隔离价值的 Adapter。
-
-### 13.4 跨 BC 协作
+### 13.3 跨 BC 协作
 
 - 跨 BC 协作遵循已确认的依赖方向和业务契约。
 - 不得直接引用其他 BC 的 Domain Entity、Aggregate、Repository 或内部 Persistence Model。
@@ -612,7 +451,7 @@ Port 用于隔离当前层对外部能力的依赖。
 - 不得仅为了方便而直接访问对方数据库。
 - 不得将内部领域对象直接作为跨 BC 公共契约。
 
-### 13.5 依赖注入与 Bean 装配
+### 13.4 依赖注入与 Bean 装配
 
 如果项目使用 Spring IoC：
 
@@ -640,86 +479,19 @@ Maven 依赖无环，不代表 Spring Bean 依赖无环。
 
 ## 14. 跨 Aggregate 协作
 
-- 每个 Aggregate Root 负责维护自身 Aggregate 的业务不变量。
-- 一个 Aggregate 不得直接修改另一个 Aggregate 的内部状态。
-- 跨 Aggregate 的同步协作通常由 Application Service 协调。
-- 不适于归属单个聚合的纯领域规则，可以由 Domain Service 表达。
-- Application Service 可以分别加载所需 Aggregate，通过各自的领域行为执行修改，并按业务要求持久化。
-- Aggregate 之间通常通过对方的标识建立引用，不直接持有对方的完整 Aggregate 对象。
-- 不得为了完成一个 Use Case，将多个 Aggregate 随意合并为一个超大 Aggregate。
-- 是否调整 Aggregate 边界应由 `ddd-design` 确认。
-
-同步协作示意：
-
-    Application Service
-      ├── 加载 Aggregate A
-      ├── 加载 Aggregate B
-      ├── 调用 A 的领域行为
-      ├── 调用 B 的领域行为
-      └── 在所需事务边界内持久化
-
-Aggregate A 不直接修改 Aggregate B 的内部状态。
-
-如果多个 Aggregate 必须在同一事务中修改：
-
-- 确认它们的业务不变量。
-- 确认强一致性要求。
-- 检查当前 Aggregate 边界是否合理。
-- 不得仅因为需要同时修改多个 Aggregate，就自动引入新的分布式一致性机制。
-
-如果业务允许最终一致性，可以根据已确认的设计使用 Domain Event、Integration Event 或其他异步协作方式。
-
-Domain Event 不能自动解决跨 Aggregate 的强一致性，也不能替代事务边界设计。
+跨 Aggregate 的协作方式、职责边界与业务规则归属以 `conventions/DDD-CODING-RULES.md` §11 为准：Aggregate 之间不直接修改彼此内部状态；Application Service 负责加载所需 Aggregate 并编排调用顺序；不因需要同时修改多个 Aggregate 就合并 Aggregate 或引入新的分布式一致性机制。
 
 ---
 
 ## 15. Domain Event 与 Integration Event
 
-### 15.1 Domain Event
-
-- 表达某个 BC 内已经发生的领域事实。
-- 命名应体现已发生的事实，而不是待执行的命令。
-- 由领域行为根据已确认设计产生。
-- 不得将 Domain Event 默认视为已可靠发送到消息系统。
-- 事件的收集、处理和发布方式由已确认的架构设计决定。
-- Domain Event 不直接承载对外部系统的技术调用逻辑。
-- 不得为每个方法调用或状态修改机械创建 Domain Event。
-
-### 15.2 Integration Event
-
-- 用于向其他 BC 或外部系统传递明确约定的业务事实。
-- 应关注契约兼容、版本演进、唯一标识、重复投递、幂等和失败恢复。
-- 不得直接把内部 Domain Event 或 Domain Model 原样暴露为 Integration Event。
-- 不得假设事件发布与数据库事务天然具备原子性。
-
-### 15.3 事件处理与可靠性
-
-- Domain Model 负责产生领域事件，不负责选择消息中间件或执行消息发送。
-- Application 负责按照项目约定协调领域事件的处理。
-- Infrastructure 负责相关技术实现和外部消息发布。
-- 必须明确领域事件的收集、处理和发布时机。
-- 不得假设事件产生后就会自动发布。
-- 默认不得在数据库事务提交前直接发布外部消息或执行不可回滚的外部副作用。
-- 如果架构明确采用其他时序，必须确认其一致性风险及失败处理方案。
-- 如果业务要求数据库提交与消息发布具备可靠的一致性，应根据项目架构和可靠性要求设计 Outbox、可靠消息或其他适当机制。
-- 不得仅为发布 Domain Event 就自动引入 Outbox。
-- 事件发布或处理失败时，应按照已确认的设计处理重试、幂等、补偿或失败记录。
-- 不得假设失败会自动恢复。
+Domain Event 与 Integration Event 的定义、边界、事件收集/发布与可靠性要求以 `conventions/DDD-CODING-RULES.md` §10 为准。编码时遵循：Domain 只表达领域事实、不直接调用 MQ/HTTP；不默认把 Domain Event 作为 Integration Event 暴露；不默认假设事件发布与数据库事务具有原子性，事件可靠性方案以已确认设计为准。
 
 ---
 
 ## 16. CQRS、Command 与 Query
 
-默认不引入 CQRS 架构模式。
-
-- 普通的接口层 View、Application 层 DTO、命令参数和查询参数对象，可以根据实际需要创建。
-- 不要求每个 Use Case 都单独创建 Command 或 Query 类型。
-- 不要求命令模型与查询模型分离。
-- 不要求引入 Command Bus、Query Bus 或独立读写模型。
-- 只有需求或已确认的架构设计明确要求时，才引入 CQRS、Event Sourcing 等机制。
-- 查询复杂、数据量大或需要分页，并不自动意味着必须采用 CQRS。
-- 不得将普通 DTO 或查询参数对象误认为 CQRS 架构。
-- 不得为了使用 CQRS 而重复创建职责相同的对象和调用层。
+默认不引入 CQRS、Command Bus、Query Bus 或独立读写模型，除非需求或已确认设计明确要求（`conventions/DDD-CODING-RULES.md` §15）。不为每个 Use Case 机械创建 Command/Query 类型；不得将普通 DTO/查询参数误认为 CQRS。
 
 ---
 
@@ -743,12 +515,9 @@ Domain Event 不能自动解决跨 Aggregate 的强一致性，也不能替代�
 - 关注索引使用、N+1 查询、批量访问、全表扫描和大数据量边界。
 - 分页查询应有稳定、明确的排序规则。
 - 复杂 SQL 可以由 Infrastructure 中的专门查询实现负责。
-- 面向 Aggregate 的持久化访问遵循 Repository 约定。
-- 面向列表、报表、管理页面或只读投影的查询，可以根据项目设计使用专门的查询实现。
 - 查询实现不得绕过项目的租户隔离、权限和数据访问约束。
 - 查询结果应转换为适当的 Application DTO、查询结果对象或接口层 View。
 - 不得将 Persistence Model 直接暴露给外部。
-- 不得仅因查询复杂就自动引入 CQRS。
 - 不得仅因 SQL 简单就忽略查询与领域模型的职责边界。
 
 ---

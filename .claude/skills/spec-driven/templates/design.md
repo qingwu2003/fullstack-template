@@ -23,7 +23,7 @@
 
 说明：
 
-- `draft`：设计正在编写或修订。
+- `draft`：设计正在编写或修订；未被要求用户确认的档位（轻量/标准）保留 `draft`，不得标 `confirmed`。
 - `confirmed`：设计已按当前 Change 的门禁要求确认。
 - Design Status 只表示设计文档自身状态，不代表 Change 生命周期状态。
 - Change 生命周期状态统一记录在 `proposal.md`。
@@ -142,7 +142,6 @@
 
 描述关键业务流程涉及的组件、调用关系和数据流转。
 
-必要时使用 Mermaid 图表达。
 
 跨 Project 的流程应明确：
 
@@ -615,26 +614,17 @@ API 契约规则：
 说明：
 
 - 用户确认与技术审核是两件不同的事情。
-- 重大变更必须完成 Design 用户确认后才能进入后续任务确认。
-- 标准变更按工作流和实际门禁要求执行。
-- 轻量变更可以省略 Design，不得人为增加额外确认门禁。
+- 各档位的 Design 确认要求以 `spec-driven/SKILL.md` §5 用户门禁为唯一权威；轻量/标准未被要求确认时保留 `draft`，不得人为增加确认门禁。
 
 ---
 
 ## Writing Rules
 
-1. Design 必须以已确认的 Proposal 和 Spec 为依据。
-2. 只描述本次变更需要的设计内容，不为填满模板而增加无关章节。
-3. 不得将技术实现细节写入业务 Spec，也不得在 Design 中重新定义业务规则。
-4. 优先复用现有架构、模块和技术能力，不擅自引入新框架或基础设施。
-5. 明确 frontend、backend、testing 三个 Project 的职责和交付边界。
-6. `shared` 不是独立 Project；共享内容必须明确具体文件及其归属。
-7. API 契约以 `conventions/API-FACTS.md` 为唯一正式事实源，由 backend 维护；前端 `API-CONTRACT.md` 只是消费方视图。
-8. 尚未实现和验证的预期 API 契约不得提前登记为正式 API 事实。
-9. 涉及跨 Project 协作时，必须说明依赖关系、接口约束、实施顺序和联调方式。
-10. 涉及数据、权限、安全和异常处理时，必须给出可执行的设计约束。
-11. 设计存在未确认事项时，应明确记录，不得以假设代替决策。
-12. 设计发生业务行为变化时，必须先更新 Proposal 和 Spec，并重新经过相应确认门禁。
-13. Design Status、Review Result 和 Proposal 中的 Change 生命周期状态相互独立，不得混用。
-14. 设计评审通过后，才能依据设计拆分实施任务；轻量变更可以按工作流要求裁剪设计内容。
-15. Design 的具体产物由相关专业 Skills 负责，跨 Project 的整体设计由 `fullstack-dev` 汇总协调。
+设计流程与门禁以 `.claude/skills/spec-driven/references/workflow.md` §4（Design）为准。模板使用固定约定：
+
+- Design 以已确认的 Proposal 和 Spec 为依据，不重新定义业务规则；只描述本次变更需要的设计。
+- 明确 frontend / backend / testing 的职责与交付边界；`shared` 不是独立 Project。
+- 涉及数据、权限、安全、异常处理和跨 Project 协作时，给出可执行的设计约束，并说明依赖、接口约束、实施顺序与联调方式。
+- 未确认事项明确记录，不以假设代替决策；设计发生业务行为变化时先更新 Proposal/Spec 并重新确认。
+- Design Status、Review Result 与 Change 生命周期状态相互独立；未要求用户确认的档位保留 `draft`。
+- Design 的具体产物由相关专业 Skill 负责，跨 Project 整体设计由 `fullstack-dev` 汇总协调。

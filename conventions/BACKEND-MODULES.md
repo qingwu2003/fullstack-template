@@ -1,4 +1,4 @@
-# MODULES.md
+# BACKEND-MODULES.md
 
 ## 1. Purpose
 
@@ -15,13 +15,13 @@
 
 本文档只定义模块规范，不维护当前项目的具体模块清单、模块职责清单或完整依赖图。
 
-项目实际模块以 Maven `pom.xml` 和代码为准。具体领域设计与模块内部编码规则遵循 `DDD-CODING-RULES.md`，架构测试规则遵循 `ARCHITECTURE-TESTS.md`。
+项目实际模块以 Maven `pom.xml` 和代码为准。具体领域设计与模块内部编码规则遵循 `DDD-CODING-RULES.md`，架构测试规则遵循 `BACKEND-ARCHITECTURE-TESTS.md`。
 
 ---
 
 ## 2. Module Types
 
-项目模块分为业务模块和技术基础设施模块。
+项目模块分为业务模块和技术基础设施模块。架构测试模块（如独立设置，test scope）不属于业务模块或技术基础设施模块，按 `BACKEND-ARCHITECTURE-TESTS.md` 管理，不参与业务/技术模块命名与依赖分类。
 
 ### 2.1 Business Module
 
@@ -382,7 +382,7 @@ Repository、Port 和 Adapter 所在的层与子包见 §5；其设计与命名�
 规则：
 
 - 如果消费方可以直接依赖提供方公开且稳定的契约，且符合模块依赖约束，可以直接调用，不必额外定义 Port。
-- 如果 Application 或 Domain 需要依赖某项抽象能力，应根据职责由相应层定义 Port 或 Repository 接口。
+- 如果 Application 需要依赖某项抽象能力，由 Application 定义 Port；Domain 仅定义 Repository 接口，不定义 Domain Port（遵循 `DDD-CODING-RULES.md`）。
 - Port 的实现通常由消费方模块的 Infrastructure 提供，并在允许的模块依赖方向下调用必要的外部能力。
 - 如果 Port 的实现需要调用其他业务模块，应评估模块依赖方向、公开 API 及是否存在循环依赖。
 - 不得仅通过引入 Port 就认定跨模块依赖问题已经解决。
@@ -553,7 +553,7 @@ Shared Kernel 是经过明确评估、由多个 Bounded Context 共同维护的�
 - 新增模块是否纳入适用的架构约束。
 - 是否存在通过公共模块绕过模块边界的情况。
 
-具体测试规则及 ArchUnit 实现遵循 `ARCHITECTURE-TESTS.md`。
+具体测试规则及 ArchUnit 实现遵循 `BACKEND-ARCHITECTURE-TESTS.md`。
 
 架构测试应验证实际的架构约束，不应机械要求每个模块具备相同的目录、类或抽象。
 
@@ -571,14 +571,14 @@ Shared Kernel 是经过明确评估、由多个 Bounded Context 共同维护的�
 
 | Topic | Authoritative Document |
 |---|---|
-| Maven 模块划分与模块依赖 | `MODULES.md` |
-| Bounded Context 的模块边界 | `MODULES.md` |
-| 模块内部子包结构 | `MODULES.md` §5 |
+| Maven 模块划分与模块依赖 | `BACKEND-MODULES.md` |
+| Bounded Context 的模块边界 | `BACKEND-MODULES.md` |
+| 模块内部子包结构 | `BACKEND-MODULES.md` §5 |
 | Domain Model、Aggregate、Entity、Value Object | `DDD-CODING-RULES.md` |
 | Repository、Port、Adapter 的设计与命名 | `DDD-CODING-RULES.md` |
 | Application、Domain、Infrastructure 的具体编码约定 | `DDD-CODING-RULES.md` |
 | DTO、Persistence、异常分层及编码规则 | `DDD-CODING-RULES.md` |
-| ArchUnit 与自动化架构测试 | `ARCHITECTURE-TESTS.md` |
+| ArchUnit 与自动化架构测试 | `BACKEND-ARCHITECTURE-TESTS.md` |
 | API 契约定义及维护 | `API-FACTS.md` |
 | API 契约变更管理 | 统一 Spec-Driven 工作流 |
 | 具体任务的执行流程 | 对应的 `.claude/skills/` 下的 Skill |

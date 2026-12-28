@@ -1,4 +1,4 @@
-# ARCHITECTURE-TESTS.md
+# BACKEND-ARCHITECTURE-TESTS.md
 
 ## 1. 目的
 
@@ -13,7 +13,7 @@
 
 架构测试是可执行的架构约束，不替代：
 
-- `MODULES.md`：定义工程模块划分、模块职责和模块依赖关系。
+- `BACKEND-MODULES.md`：定义工程模块划分、模块职责和模块依赖关系。
 - `DDD-CODING-RULES.md`：定义模块内部 DDD 分层和编码规则。
 - 代码审查：检查难以通过静态依赖分析验证的设计和实现问题。
 
@@ -70,7 +70,7 @@ ArchUnit
 └── infrastructure
 ```
 
-具体目录和包结构以 `MODULES.md` 及模块实际代码为准。
+具体目录和包结构以 `BACKEND-MODULES.md` 及模块实际代码为准。
 
 没有实际使用的层级，不要求强制创建。
 
@@ -313,15 +313,15 @@ Integration Event
 Context B
 ```
 
-具体契约位置和依赖方式遵循 `MODULES.md` 与 `DDD-CODING-RULES.md`。
+具体契约位置和依赖方式遵循 `BACKEND-MODULES.md` 与 `DDD-CODING-RULES.md`。
 
 ### 8.3 架构测试要求
 
-不同 Bounded Context 之间的直接依赖，必须符合 `MODULES.md` 定义的模块依赖规则。
+不同 Bounded Context 之间的直接依赖，必须符合 `BACKEND-MODULES.md` 定义的模块依赖规则。
 
 架构测试应依据：
 
-- `MODULES.md` 中明确的模块边界和依赖约定。
+- `BACKEND-MODULES.md` 中明确的模块边界和依赖约定。
 - 各模块实际 Maven `pom.xml` 中声明的直接依赖。
 - 各模块实际 Java 包结构。
 - 已明确允许的公开 API 和契约。
@@ -370,7 +370,7 @@ Aggregate 内部 Entity、Value Object 的访问权限，以及 Aggregate Root �
 - 业务 Context 可以依赖 Shared Kernel。
 - Shared Kernel 只承载明确需要共享的稳定模型或能力。
 
-只有在 `MODULES.md` 明确声明 Shared Kernel 后，才启用对应的架构测试。
+只有在 `BACKEND-MODULES.md` 明确声明 Shared Kernel 后，才启用对应的架构测试。
 
 当前项目没有明确的 Shared Kernel 模块时：
 
@@ -420,7 +420,7 @@ infrastructure
 
 不同模块可能具有不同职责和结构。
 
-架构测试应以实际模块类型和 `MODULES.md` 约定为依据，分别建立适用规则。
+架构测试应以实际模块类型和 `BACKEND-MODULES.md` 约定为依据，分别建立适用规则。
 
 不得对所有模块套用完全相同的分层模板。
 
@@ -445,7 +445,7 @@ Repository Implementation 属于 Infrastructure：
 infrastructure
     └── persistence
         └── <aggregate>
-            └── RepositoryImpl
+            └── <技术><Aggregate>Repository（如 JdbcCaseFileRepository）
 ```
 
 以上仅为职责示意，实际包结构以项目代码为准。
@@ -566,7 +566,7 @@ Application → Infrastructure → Application
 新增 Bounded Context、Maven Module 或调整模块职责时，必须同步确认：
 
 ```text
-1. MODULES.md
+1. BACKEND-MODULES.md
 2. 模块依赖关系
 3. 实际包结构
 4. DDD 分层适用性
@@ -641,7 +641,7 @@ Application → Infrastructure → Application
 
 如果业务确实需要突破既有约束，必须先完成架构决策，并同步更新相关文档：
 
-- `MODULES.md`
+- `BACKEND-MODULES.md`
 - `DDD-CODING-RULES.md`
 - 本文件
 

@@ -374,85 +374,15 @@ Delta 中每项变更必须标记以下类型之一：
 - 其他仍然有效的 Scenario 必须保留。
 - 如有替代场景，应在对应 ADDED 或 MODIFIED 中说明。
 
-## Delta 示例结构
-
-以下仅展示结构，不代表实际业务内容：
-
-```markdown
-# Business Spec Delta
-
-## Metadata
-
-- Document Type: `delta`
-- Capability ID: `user-management`
-- Capability Name: 用户管理
-- Change ID: `add-user-invitation`
-- Status: `draft`
-- Base Version: `1.0`
-- Base Updated: `2026-12-01`
-- Created: `2026-12-18`
-- Last Updated: `2026-12-18`
-
-## ADDED
-
-### ADDED Requirement: 用户邀请
-
-**ID:** `user-invitation`
-
-#### Scenario: 管理员邀请用户
-
-- **GIVEN**：管理员具有邀请用户的权限。
-- **WHEN**：管理员发起邀请。
-- **THEN**：系统创建待接受的邀请记录。
-
-## MODIFIED
-
-### MODIFIED Requirement: 用户管理
-
-**ID:** `user-management`
-
-**Modification Reason:** <修改原因>
-
-描述修改后的完整业务行为。
-
-#### Scenario: <场景名称>
-
-- **GIVEN**：
-- **WHEN**：
-- **THEN**：
-
-## REMOVED
-
-### REMOVED Scenario: 用户管理 / 旧邀请流程
-
-**Requirement ID:** `user-management`
-
-**Scenario:** `旧邀请流程`
-
-**Removal Reason:** <删除原因>
-```
-
 ---
 
 # Writing Rules
 
-1. 一个 Requirement 描述一项相对独立的业务规则或行为要求。
-2. Requirement 必须具有明确、可验证的业务含义。
-3. Scenario 使用 GIVEN / WHEN / THEN 描述具体业务场景。
-4. 同时覆盖正常流程、异常流程和重要边界条件。
-5. 涉及权限、状态、数据范围和业务约束时，不得仅用概括性描述代替具体规则。
-6. 涉及并发、重复操作、幂等和失败恢复时，应按业务需要明确预期行为。
-7. 使用业务语言描述行为，不将 Controller、Service、DAO、数据库表、接口路径等实现细节写入业务规范。
-8. API 契约以 `conventions/API-FACTS.md` 为唯一正式事实源，不得在 Spec 中建立第二套正式契约。
-9. 不确定的内容放入 Open Questions，不得将推测写成已确认规则。
-10. Requirement ID 使用稳定、可读的标识，一经建立应保持稳定；修改已有 Requirement 时不得随意更换 ID。
-11. 正式 Spec 反映当前已确认并生效的业务规则；Change Delta 只描述本次变更相对于正式 Spec 基线的变化。
-12. Delta 必须记录 Base Version 和 Base Updated。
-13. MODIFIED 必须保留原 Requirement ID，并描述修改后的完整业务行为。
-14. REMOVED 必须明确删除对象，可以是整个 Requirement，也可以是单个 Scenario。
-15. 跨 Project 的同一业务变化应维护在同一份 Capability Spec Delta 中，不按 Project 拆分业务规范。
-16. Requirement 的工程实现归属、模块划分和任务分工在 Design 和 Tasks 中定义，不在业务 Spec 中定义。
-17. Change 未完成归档前，不得提前将其 Delta 合并到正式 Spec。
-18. 归档时必须重新读取最新正式 Spec，检查 Delta 与当前基线的冲突后再执行合并。
-19. 正式 Spec 的版本和更新时间只在正式归档合并时更新。
-20. Delta 的状态只表示 Delta 文档状态，Change 生命周期状态以对应 `proposal.md` 为准。
+Requirement / Scenario 的书写规则、ID 管理与最终检查以 `.claude/skills/spec-driven/references/spec-format.md` 为准（§2 编写原则、§4 Requirement 格式、§6 ID 管理、§10 最终检查）。
+
+模板使用时固定约定：
+
+- 一个 Requirement 一项相对独立的业务规则；Scenario 用 GIVEN / WHEN / THEN；覆盖正常、异常与重要边界。
+- Requirement ID 使用稳定、可读的标识（`<capability-id>.<requirement-name>`），修改既有 Requirement 保留原 ID。
+- Delta 必须记录 Base Version 和 Base Updated；MODIFIED 保留原 ID 并描述完整修改后行为；REMOVED 明确删除对象。
+- 正式 Spec 版本和更新时间只在正式归档合并时更新；Change 未完成归档前不得将 Delta 合并进正式 Spec。

@@ -115,7 +115,7 @@ description: 负责独立测试工程的测试体系建设、测试策略、测�
 
 不得默认使用某一种测试框架、浏览器驱动、断言库或报告工具。
 
-如果 testing 工程为空，则先提出测试工程建设方案，确认必要的技术选型和基础结构后再实施。
+如果 testing 工程为空或部分初始化，则先提出测试工程建设方案，确认必要的技术选型和基础结构后再实施。
 
 不得未经确认直接引入一整套新的测试技术栈。
 
@@ -139,6 +139,12 @@ description: 负责独立测试工程的测试体系建设、测试策略、测�
 ### 4.1 测试依据
 
 测试设计必须明确依据。
+
+项目级规范：
+
+- `conventions/OPEN-SOURCE-VERSIONS.md`：测试工程与测试工具版本基线；以其中已确认的 testing 条目为准，§8 的待确认/待核实项（如 Node/npm 版本、测试工程相关依赖选型）先与用户确认。
+- `conventions/FRONTEND-MODULES.md`、`conventions/BACKEND-MODULES.md`：被测工程的目录与边界规范。
+- `conventions/API-FACTS.md`：后端对外 API 契约唯一事实源。
 
 优先检查：
 
@@ -802,7 +808,7 @@ Mock 只能验证其覆盖范围内的行为。
 | NOT_RUN | 尚未执行 |
 | SKIPPED | 根据明确理由主动跳过 |
 
-不得把 BLOCKED、NOT_RUN 或 SKIPPED 统计为 PASS。
+不得把 BLOCKED、NOT_RUN 或 SKIPPED 统计为 PASS。SKIPPED 对应 `verification.md` 的 `Not Run`，必须记录跳过依据。
 
 ### 14.4 证据要求
 

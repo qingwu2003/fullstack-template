@@ -236,9 +236,7 @@ API 契约规则：
 
 - 只记录实际发生的审核和确认。
 - 不要求所有阶段都必须存在用户确认记录，具体以 Change 档位和工作流门禁为准。
-- 重大档位的 Proposal、Spec、Design、Tasks 必须分别满足对应的用户确认要求。
-- 标准档位按照工作流规定执行 Proposal 和 Delta Spec 的阶段确认。
-- 轻量档位按照轻量流程执行，不得人为增加不必要的确认门禁。
+- 各档位的确认门禁（轻量 / 标准 / 重大）以 `spec-driven/SKILL.md` §5 用户门禁为唯一权威；本表只记录实际发生的确认。
 - Conditional Pass 必须记录后续处理要求，不能替代关键事项确认。
 
 ## 11. Lifecycle History
@@ -249,7 +247,7 @@ API 契约规则：
 |---|---|---|---|
 | <YYYY-MM-DD> | <原状态> | <新状态> | <状态变化依据> |
 
-状态定义和流转规则以 `references/change-structure.md` 为准。
+状态定义和流转规则以 `.claude/skills/spec-driven/references/change-structure.md` 为准。
 
 状态包括：
 

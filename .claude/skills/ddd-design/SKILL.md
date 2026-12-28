@@ -78,14 +78,15 @@ description: 将已明确的业务需求转换为可实施的后端 DDD 领域�
 
 领域设计必须遵循项目现有规范：
 
-- conventions/MODULES.md
+- conventions/BACKEND-MODULES.md
 - conventions/DDD-CODING-RULES.md
-- conventions/ARCHITECTURE-TESTS.md
+- conventions/BACKEND-ARCHITECTURE-TESTS.md
+- conventions/OPEN-SOURCE-VERSIONS.md
 - 其他与当前设计相关的项目规范
 
 具体规则以实际文件为准，不得假设上述文件之外存在某个规范文件。
 
-Maven Module 的最终划分及模块间依赖遵循 conventions/MODULES.md。
+Maven Module 的最终划分及模块间依赖遵循 conventions/BACKEND-MODULES.md。
 
 本 Skill 负责提出领域边界、职责划分和模块映射建议，不自行覆盖项目既定模块规范。
 
@@ -296,7 +297,7 @@ Bounded Context 是领域边界，Maven Module 是工程组织边界，两者不
 - 识别领域边界与现有模块结构之间的差异。
 - 如需调整模块结构，说明原因、影响和推荐方案。
 
-实际模块调整必须遵循 conventions/MODULES.md，不得在领域设计中直接改变既定模块规范。
+实际模块调整必须遵循 conventions/BACKEND-MODULES.md，不得在领域设计中直接改变既定模块规范。
 
 ---
 
@@ -598,133 +599,31 @@ Application Service 负责协调跨聚合 Use Case；Domain Service 仅在需要
 
 ## 11. Domain Service
 
-只有当业务规则属于 Domain、又不自然属于某个 Entity 或 Aggregate 时，才考虑创建 Domain Service。
-
-适用场景：
-
-- 复杂领域计算。
-- 不适合归属于单个领域对象的纯业务规则。
-- 需要多个领域对象参与，但规则本身仍属于领域层的业务判断。
-
-不适用场景：
-
-- CRUD 和持久化操作。
-- HTTP、MQ 等基础设施调用。
-- Use Case 流程编排。
-- 单纯转发方法调用。
-- 为了避免 Application Service 过长而随意创建。
-
-如果业务行为自然属于 Aggregate 或 Entity，优先放在相应领域对象中。
-
-Domain Service 可以表达领域规则，但不得承担 Infrastructure 职责。
-
-### 11.1 异常边界
-
-- 业务规则被违反时，可以抛出 DomainException。
-- 技术故障由相应的技术实现层处理。
-- Domain Service 不得依赖或处理具体技术异常。
-- 对合法输入进行纯领域计算时，不应无故抛出业务异常；只有业务约束确实不满足时才抛出。
+是否创建 Domain Service 的判断标准、职责边界与异常边界以 `conventions/DDD-CODING-RULES.md` §7.1、§14 为准：仅在规则属于 Domain 且不自然归属于某个 Entity/Aggregate 时使用；不将 CRUD、持久化、基础设施调用或 Use Case 编排包装成 Domain Service。
 
 ---
 
 ## 12. Factory
 
-默认不创建独立 Factory。
-
-优先使用：
-
-    Constructor
-    Static Factory Method
-
-只有创建过程具有复杂业务规则时才引入 Factory，例如：
-
-- 创建多个相关对象。
-- 创建过程复杂。
-- 创建规则需要独立复用。
-- 创建逻辑不适合放在 Aggregate 或 Entity 自身。
-
-不要为了使用设计模式而创建 Factory。
+默认使用构造器或静态工厂方法；仅在创建过程包含复杂业务规则时引入独立 Factory（`conventions/DDD-CODING-RULES.md` §7.2）。不为了使用设计模式而创建 Factory。
 
 ---
 
 ## 13. Repository
 
-Repository 面向 Aggregate Root，负责提供领域对象的持久化访问抽象。
-
-设计时遵循：
-
-- Repository 应按照项目既定的 DDD 分层规范确定定义位置。
-- 只有业务用例需要持久化访问能力时，才定义相应的 Repository。
-- 不要因为数据库存在一张表就创建 Repository。
-- 不要为 Aggregate 内部 Entity 默认创建 Repository。
-- Repository 接口不应暴露 ORM、SQL 等基础设施实现细节。
-- Repository 的职责应与 Aggregate 边界一致。
-
-查询场景不一定都需要通过 Repository 获取完整 Aggregate。
-
-对于只读展示、统计、列表和复杂查询，可以根据项目既定架构采用适当的查询模型，不要为了形式统一而强制加载完整领域对象。
+Repository 的定义位置、职责边界与实现约束以 `conventions/DDD-CODING-RULES.md` §8 为准（面向 Aggregate Root；不为表建 Repository；不暴露 ORM/SQL 细节；职责与 Aggregate 边界一致）。只读展示、统计、列表等查询可按 `DDD-CODING-RULES.md` §8 的查询约束采用专门查询模型，不强制加载完整 Aggregate。
 
 ---
 
 ## 14. Domain Event
 
-只有当某个业务事实发生后，需要被其他业务逻辑感知或处理时，才考虑 Domain Event。
-
-例如：
-
-    OrderConfirmedEvent
-    CaseCompletedEvent
-    EmployeeAssignedEvent
-
-Domain Event 表示：
-
-> 已经发生了什么。
-
-设计时明确：
-
-- 事件表达的业务事实。
-- 事件产生的时机。
-- 事件包含的必要业务信息。
-- 哪些业务流程需要消费该事件。
-- 事件处理失败时如何恢复。
-- 是否需要保证事件与业务数据的一致性。
-
-不要把所有方法调用都设计成 Event。
-
-Domain 不直接依赖：
-
-- Kafka
-- RabbitMQ
-- HTTP
-- MQ Client
-
-领域事件的发布机制、持久化和消息投递属于后续技术设计与实现范围。
-
-如果事件需要可靠投递，应明确一致性要求，并在设计中指出是否需要 Outbox 等机制，不得仅设计一个内存事件就默认具备可靠投递能力。
+何时产生 Domain Event、事件表达什么与事件可靠性要求以 `conventions/DDD-CODING-RULES.md` §10 为准：只有业务事实需要被其他逻辑感知时才设计事件；不把所有方法调用都设计成事件；Domain 不直接依赖 MQ/HTTP/外部系统；Domain Event 与 Integration Event 的边界按 §10.3。
 
 ---
 
 ## 15. Cross Aggregate
 
-Aggregate 之间不得直接修改彼此内部状态。
-
-跨聚合协作时：
-
-- 通过 Aggregate ID 表达聚合间关联。
-- 避免直接操作其他 Aggregate 的内部对象。
-- 明确每个 Aggregate 的业务职责。
-- 明确需要协作的业务行为及一致性要求。
-- 核心业务规则由承担相应业务职责的领域模型维护。
-- Application Service 负责跨聚合 Use Case 的流程编排。
-
-### 15.1 跨聚合规则的归属判断
-
-- 业务规则归属于哪个领域对象，应根据业务职责和不变量决定，而不是根据数据来自哪个 Aggregate 决定。
-- 如果规则属于某个 Aggregate，但需要查询其他 Aggregate 的状态，由 Application 获取所需数据，再交给相应的领域行为判断。
-- 如果 Use Case 需要协调多个 Aggregate，由 Application Service 负责流程编排。
-- 必要时使用 Domain Service 表达不适合归属于单个领域对象的纯业务规则。
-- 不得因为跨聚合查询就将核心业务规则整体移到 Application。
-- 不得为了避免 Application 编排而强行合并 Aggregate。
+跨 Aggregate 的协作方式、职责边界与规则归属判断以 `conventions/DDD-CODING-RULES.md` §11 为准：Aggregate 之间不直接修改彼此内部状态；Application Service 负责跨聚合 Use Case 的流程编排；避免为减少调用而合并 Aggregate。
 
 ---
 
@@ -770,7 +669,7 @@ Aggregate 之间不得直接修改彼此内部状态。
 
 设计阶段可以提出新增、拆分、合并或调整 Bounded Context 的建议。
 
-现有 Maven Module 的新增、删除、合并、拆分及依赖方向变更，必须同时遵循 conventions/MODULES.md。
+现有 Maven Module 的新增、删除、合并、拆分及依赖方向变更，必须同时遵循 conventions/BACKEND-MODULES.md。
 
 不得仅因领域模型设计发生变化，就直接认定 Maven Module 必须同步调整。
 
@@ -838,21 +737,7 @@ Application Service 应围绕业务能力和 Use Case 组织。
 
 ## 18. Port
 
-Port 用于隔离 Application 与外部能力，仅在存在明确的依赖隔离需求时定义。
-
-本项目约定：
-
-- Port 接口统一定义在 Application 层，不定义 Domain Port。
-- Domain 不得依赖 Application，因此 Domain Model 不得直接调用 Application Port。
-- 如果领域规则需要外部信息，由 Application Service 获取必要信息，再调用领域行为完成业务判断。
-- 不得因此将核心领域规则整体移入 Application。
-- Infrastructure 实现相应的 Port，并遵守既定的模块依赖方向。
-- 仅供 Infrastructure 内部实现使用的接口，通常不需要提升为 Application Port。
-- 不得为每个外部依赖机械创建 Port。
-
-Port 的具体定义位置、命名、实现方式和依赖约束遵循 DDD-CODING-RULES.md。
-
-本 Skill 只负责判断是否需要 Port，以及明确其业务用途和职责边界。
+Port 的定义位置、职责边界与实现约束以 `conventions/DDD-CODING-RULES.md` §9 为准：Port 定义在 Application 层，不定义 Domain Port；Infrastructure 实现 Port；不为每个外部依赖机械创建 Port。设计阶段只需判断是否需要 Port 并明确其业务用途与职责范围。
 
 ---
 
@@ -1024,7 +909,7 @@ Aggregate 与一致性：
 工程可实施性：
 
 - 设计结果是否能够映射到项目既定模块结构。
-- 领域边界到 Maven Module 的映射是否遵循 conventions/MODULES.md。
+- 领域边界到 Maven Module 的映射是否遵循 conventions/BACKEND-MODULES.md。
 - 是否符合项目分层规则和架构测试约束。
 - 是否存在尚未明确的关键技术或架构依赖。
 - 重要 Use Case 是否能追溯到负责执行的 Aggregate、具体领域行为及相应业务规则。

@@ -27,6 +27,7 @@
 - `Blocked`：必要验证因环境、依赖、权限或待确认事项无法执行。
 - 单项验证状态和整体 Verification 状态均使用 `Passed / Failed / Not Run / Blocked`。
 - 本文件不设置 `in_progress` 状态。验证过程中的进度和已执行结果记录在各验证章节中。
+- 整体 `Status` 按 §8.2 由单项结果与 Required 范围汇总得出，不等同于任一单项状态。
 - Change 生命周期状态仍以 `proposal.md` 为准。
 
 ---
@@ -58,6 +59,7 @@
 | Regression | yes / no | <scope> |
 | Data Migration | yes / no | <scope> |
 | Security and Permissions | yes / no | <scope> |
+| Engineering Bootstrap | yes / no | <scope>（涉及工程初始化任务时核对） |
 
 要求：
 
@@ -269,7 +271,7 @@ Severity 定义：
 - 接受问题不等于对应验证通过。
 - 接受问题不改变原始验证结果。
 - 关键业务正确性、安全和数据完整性问题不得仅凭用户接受而绕过归档门禁。
-- 是否允许带着遗留问题归档，必须依据 `archive-rules.md` 判断。
+- 是否允许带着遗留问题归档，必须依据 `.claude/skills/spec-driven/references/archive-rules.md` 判断。
 
 ### 6.4 Known Limitations
 
@@ -417,18 +419,10 @@ Severity 定义：
 
 ## Writing Rules
 
-1. Verification 必须依据已确认的 Proposal、Spec、Design 和 Tasks。
-2. 每项验证必须区分预期结果和实际结果。
-3. 验证状态统一使用 `Passed / Failed / Not Run / Blocked`。
-4. 未执行的验证必须明确标记为 `Not Run`，不得推断为通过。
-5. 被环境、依赖、权限或待确认事项阻塞的验证必须标记为 `Blocked`。
-6. 编译通过不等于功能正确，单元测试通过不等于完整业务链路通过。
-7. 跨 Project 变更必须验证实际接口契约和必要的业务协作链路。
-8. 测试结果必须保留可核验的证据和执行范围。
-9. 缺陷修复后必须重新执行对应验证，不得仅凭代码修改认定修复成功。
-10. 已知问题必须明确记录其影响，不得隐瞒或通过调整统计口径规避。
-11. 用户接受遗留问题不等于相关验证通过，也不代表自动满足归档条件。
-12. 整体验证结论必须反映真实结果，不得为了归档而降低验收标准。
-13. Review Result 与 Overall Verification Status 必须分别记录，不得混用。
-14. 测试工程中的测试策略、自动化测试、执行和报告由 `test-dev` 负责；跨 Project 联调和端到端验收由 `fullstack-dev` 协调。
-15. 只有满足 `archive-rules.md` 的归档前置条件并获得必要确认后，Change 才能进入 Archive 阶段。
+验证过程、状态与归档要求以 `.claude/skills/spec-driven/references/workflow.md` §7、`.claude/skills/spec-driven/references/archive-rules.md`、`.claude/skills/spec-driven/references/review-checklist.md` §8 为准。模板使用固定约定：
+
+- 每项验证区分预期结果与实际结果；状态只用 `Passed / Failed / Not Run / Blocked`；未执行标 `Not Run`，被环境阻塞标 `Blocked`。
+- 整体 `Status` 按 §8.2 由单项结果与 Required 范围汇总，不等同于任一单项状态；Review Result 与 Overall Verification Status 分别记录。
+- 编译通过 ≠ 功能正确；单元测试通过 ≠ 完整业务链路通过；用户接受遗留问题 ≠ 验证通过。
+- 已验证内容保留证据与执行范围；缺陷修复后重新执行对应验证。
+- 测试策略/自动化/报告由 `test-dev` 负责；跨 Project 联调与端到端验收由 `fullstack-dev` 协调。

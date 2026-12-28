@@ -2,7 +2,7 @@
 
 > 本文件定义 `frontend/` 工程的目录组织、代码归属、模块边界、对外暴露和依赖方向规范。
 >
-> 本文件与后端 `MODULES.md` 处于同一层级：`MODULES.md` 约束 `backend/` 的 Maven 模块划分，本文件约束 `frontend/` 的业务域与目录划分。
+> 本文件与后端 `BACKEND-MODULES.md` 处于同一层级：`BACKEND-MODULES.md` 约束 `backend/` 的 Maven 模块划分，本文件约束 `frontend/` 的业务域与目录划分。
 >
 > 本文件只定义「代码放在哪里、谁可以依赖谁、业务域如何对外暴露」，不重复定义页面实现、交互、表单、API 接入、权限、国际化等编码细节；这些细节以 `feature-dev`、`backend-integration` 等 Skill 为准。
 >
@@ -24,7 +24,7 @@
 
 本文件不适用于：
 
-- 后端工程（遵循 `MODULES.md`、`DDD-CODING-RULES.md`）。
+- 后端工程（遵循 `BACKEND-MODULES.md`、`DDD-CODING-RULES.md`）。
 - 独立测试工程 `testing/`（遵循 `test-dev` 及 `testing/` 自身规范）。
 - 原型项目（原型不是本工程的实现依据）。
 
@@ -32,7 +32,7 @@
 
 | 内容 | 权威来源 |
 |---|---|
-| 后端 Maven 模块与业务边界 | `conventions/MODULES.md` |
+| 后端 Maven 模块与业务边界 | `conventions/BACKEND-MODULES.md` |
 | 前端目录、业务域与依赖边界 | 本文件 |
 | 前后端技术栈与组件版本 | `conventions/OPEN-SOURCE-VERSIONS.md`、各工程构建配置与锁文件 |
 | 后端 API 契约唯一事实源 | `conventions/API-FACTS.md`（后端维护） |
@@ -69,6 +69,8 @@
     ├── public/                       # 不参与构建处理的静态资源（favicon 等）
     ├── src/                          # 全部源码，目录组织见 §4
     └── tests/                        # 前端自身单元/组件测试，见 §11
+        ├── fixtures/                 # 测试夹具（如有）
+        └── support/                  # 测试辅助工具与别名注册（如有）
 
 说明：
 
@@ -100,7 +102,7 @@
     │       ├── composables/          # 该业务域复用的组合逻辑
     │       ├── types/                # 该业务域的类型定义
     │       ├── constants/            # 该业务域的常量
-    │       ├── locales/              # 该业务域国际化资源（启用国际化时）
+    │       ├── locales/              # 该业务域国际化资源（按需，默认语言见 §10）
     │       ├── styles/               # 本业务域共享样式（按需）
     │       ├── assets/               # 本业务域专属静态资源（图片、图标等）
     │       └── utils/                # 该业务域专用的工具函数
@@ -126,15 +128,15 @@
 
 约定：
 
-- 业务域内的 `api/`、`types/`、`constants/`、`utils/` 统一使用**目录形式**（入口为 `index.ts` 或 `index.tsx`），不使用 `api.ts` 之类的平级文件形式，避免同一职责两种形态并存。
-- 组合逻辑目录使用选定技术栈对应的名称（Vue 体系用 `composables/`，React 体系用 `hooks/`），工程内只保留一种，不并存。
-- `composables/`、`constants/`、`directives/`、`locales/`、业务域 `locales/` 等无实际内容时不创建。
+- 业务域内的 `api/`、`types/`、`constants/`、`utils/` 统一使用**目录形式**；需要聚合出口时以 `index.js` 暴露（不要求每个目录强制建 `index.*`），不使用 `api.js` 之类的平级文件形式。
+- 组合逻辑目录使用选定技术栈对应的命名（按所选框架约定，如 `composables/` 或 `hooks/`），工程内只保留一种，不并存。
+- `src/locales/` 默认创建（国际化初始化和公共词条入口，语言见 §10）；`composables/`、`constants/`、`directives/`、业务域 `locales/` 等无实际内容时不创建。
 - `routes.*` 仅在集中式路由模式下按需创建，用于向 `src/router/` 提供本业务域的路由配置；采用文件路由时不要求创建。
 
 ### 4.1 业务域（`modules/<domain>/`）
 
 - 业务域是前端代码组织的主体，对应一个相对独立的业务能力或页面集合。
-- 业务域名称使用业务概念，尽量与后端模块命名（`MODULES.md` §3）可对照；不强制一一对应，但不得随意造名。
+- 业务域名称使用业务概念，尽量与后端模块命名（`BACKEND-MODULES.md` §3）可对照；不强制一一对应，但不得随意造名。
 - 新增业务域前先确认：是否真的属于新业务能力、是否与现有域边界清晰、是否会被多个域依赖。属于已有域的，优先在已有域内扩展。
 - 业务域内部子目录只在有实际代码时创建，不预先建齐。
 - 业务域对外只暴露 `index.*` 中明确导出的业务能力，见 §6.3；`routes.*` 仅作为路由注册入口供 `src/router/` 汇总，不作为业务能力出口。
@@ -319,7 +321,7 @@
 
 ### 6.4 禁止项汇总
 
-- 公共层不得引用 `src/modules/`（任何业务域）或 `src/pages/`。公共层范围：UI 公共层 `components/`；逻辑公共层 `composables/`、`utils/`；数据公共层 `types/`、`constants/`；展示公共层 `styles/`、`assets/`；配置与国际化公共层 `config/`、`locales/`；以及 `directives/`（如存在）。
+- 公共层不得引用 `src/modules/`（任何业务域）。公共层范围：UI 公共层 `components/`；逻辑公共层 `composables/`、`utils/`；数据公共层 `types/`、`constants/`；展示公共层 `styles/`、`assets/`；配置与国际化公共层 `config/`、`locales/`；以及 `directives/`（如存在）。
 - 页面或组件不得直接调用 HTTP 客户端（如 `fetch`、axios 实例）或绕过统一请求封装。
 - 业务域 `api/` 不得实现复杂业务规则、维护页面状态或把多个无关接口包装成万能方法。
 - `router/` 只做路由定义、守卫和布局映射，不写业务实现。
@@ -348,7 +350,7 @@
 规则：
 
 - `src/api/` 只保留一份 HTTP 基础设施，不定义具体业务接口，不随业务增长变成接口仓库。
-- 业务接口按业务域归属 `modules/<domain>/api/`，例如 `modules/patient/api/patient.ts`、`modules/patient/api/medical-record.ts`；复杂业务域可继续按资源拆分子目录，简单业务域使用 `modules/<domain>/api/index.ts`。
+- 业务接口按业务域归属 `modules/<domain>/api/`，例如 `modules/patient/api/patient.js`、`modules/patient/api/medical-record.js`；复杂业务域可继续按资源拆分子目录，简单业务域使用 `modules/<domain>/api/index.js`。
 - 函数命名体现业务动作（如 `listOrders`、`createOrder`、`getOrderDetail`），与契约路径和业务语义对应。
 - 请求参数、响应类型优先由契约生成或声明在 `modules/<domain>/types/`，作为 API 模块出入参类型。
 - 数据转换只在 API 模块与页面之间的明确边界做必要转换，不得擅自改变字段语义。
@@ -396,14 +398,16 @@ API 接入细节、错误处理、认证上下文、分页与文件等特殊请�
 - 优先使用项目组件库与设计系统，不随意引入新 UI 库（新增依赖遵循 `OPEN-SOURCE-VERSIONS.md`）。
 - 不大量硬编码颜色、尺寸、主题值；不写污染全局的 CSS 选择器。
 - 全局共享资源放 `src/assets/`，业务域专属资源放 `modules/<domain>/assets/`；无需构建处理的放 `public/`。
-- 启用国际化时：语言资源可**按业务域拆分**（公共词条放 `src/locales/`，业务域词条放 `modules/<domain>/locales/` 或按域拆分的命名空间文件），避免单个语言文件无限膨胀；词条命名与目录归属保持与业务域一致；不硬编码用户可见文案。
+- 项目默认启用国际化，默认语言为简体中文（zh-CN）与英文（en）。语言资源可**按业务域拆分**：公共词条放 `src/locales/`，业务域词条放 `modules/<domain>/locales/`（按域拆分的命名空间文件也放在业务域 `locales/` 内，`src/locales/` 只做公共词条与聚合入口），避免单个语言文件无限膨胀；词条命名与目录归属保持与业务域一致；不硬编码用户可见文案。
 
 ---
 
 ## 11. 测试文件位置
 
-- 前端自身的单元测试与组件测试统一放在 `frontend/tests/` 下（如按 `tests/unit/` 镜像 `src/` 结构组织，或按业务域分目录），工程内只采用这一种方式，不再并存目录内 `__tests__/`。
-- 测试夹具与工具放 `tests/fixtures/`、`tests/support/`，不混入生产源码。
+- 前端自身的单元测试与组件测试统一放在 `frontend/tests/` 下，不再并存目录内 `__tests__/`。工程内只采用以下一种组织方式，并写入 `frontend/CLAUDE.md`：
+  - 按 `tests/unit/` 镜像 `src/` 结构；
+  - 或按业务域分目录（如 `tests/<domain>/`）。
+- 测试夹具与工具放 `tests/fixtures/`、`tests/support/`，不混入生产源码；不要求这些子目录全部存在，按实际测试需要创建（但若测试脚本使用 `@/` 别名 loader，`tests/support/` 为必需目录）。
 - 前端 E2E 测试由独立 `testing/` 工程负责；前端工程不重复建设 E2E 套件，除非项目规范明确约定。
 - 测试代码可以按需访问被测模块的内部实现（如 `modules/<domain>/` 下的内部路径），用于单元/组件验证；生产代码的跨业务域依赖约束（§6.2、§6.3）不适用于测试代码，但测试代码不得改变生产模块的依赖边界或导出内部实现。
 - 测试框架与命令以 `OPEN-SOURCE-VERSIONS.md` 和 `package.json` 为准，不假设固定框架。
@@ -414,7 +418,7 @@ API 接入细节、错误处理、认证上下文、分页与文件等特殊请�
 
 - 文件与目录命名在选定技术栈后统一一种风格（组件文件按框架惯例，其他文件统一 kebab-case 或统一 camelCase），并在 `frontend/CLAUDE.md` 中写明，工程内不得混用。
 - 业务域目录：kebab-case，业务概念命名（如 `order`、`user-center`）。
-- API 模块：与业务资源/业务域同名（如 `modules/order/api/order.ts`）。
+- API 模块：与业务资源/业务域同名（如 `modules/order/api/order.js`）。
 - Store：按业务域命名（如 `useOrderStore`、`orderStore`）。
 - Composable/Hook：`use` 前缀（如 `useOrderList`）。
 - 类型：契约类型与业务类型区分，避免 `any` 泛滥。
@@ -442,14 +446,13 @@ API 接入细节、错误处理、认证上下文、分页与文件等特殊请�
 
 ---
 
-## 14. 待技术栈确定后落定的事项
+## 14. 技术栈落定事项
 
-本文件当前为技术栈无关版本。选定前端技术栈后，以下内容应在 `frontend/CLAUDE.md` 中一次性写明，不再长期保留为待确认项：
+技术栈以 `conventions/OPEN-SOURCE-VERSIONS.md` §3、§5 为唯一来源；本文件只记录初始化时需要在 `frontend/CLAUDE.md` 落定的事项，不维护技术栈清单。以下内容在初始化时于 `frontend/CLAUDE.md` 一次性写明：
 
-- 前端框架、构建工具与语言（文件扩展名、组件文件命名风格）。
+- 文件扩展名与组件文件命名风格（随 `OPEN-SOURCE-VERSIONS.md` 确认的前端框架与语言约定）。
 - 路由方式（集中式路由 / 文件路由）及别名（如 `@/`）。
-- 状态管理库与服务端数据获取/缓存机制。
-- UI 组件库与样式方案。
-- 是否启用国际化；若启用，确认公共词条与域内词条的落点。
+- 服务端数据获取/缓存机制：默认不引入独立缓存库，由页面或组合逻辑按需管理；如需引入缓存库，先在 `OPEN-SOURCE-VERSIONS.md` §5 走确认流程并登记。
+- 国际化默认启用，默认语言与词条落点见 §10；确认是否新增其它语言。
 - 是否启用自定义指令目录 `directives/`。
-- 测试框架、测试目录结构与命令。
+- 测试目录结构（§11 二选一，初始化时确认）与命令（`OPEN-SOURCE-VERSIONS.md` 已确认的测试运行器）。

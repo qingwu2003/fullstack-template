@@ -17,7 +17,7 @@
 - Created: `YYYY-MM-DD`
 - Updated: `YYYY-MM-DD`
 - Related Proposal: `spec-driven/changes/<change-id>/proposal.md`
-- Related Design: `spec-driven/changes/<change-id>/design.md`
+- Related Design: `spec-driven/changes/<change-id>/design.md`（如存在；Design 已省略或并入 Proposal 时填对应 Proposal 章节）
 - Related Specs:
   - `spec-driven/changes/<change-id>/specs/<capability-id>/spec.md`
 
@@ -50,6 +50,7 @@
 - 仅列出本次 Change 涉及的 Project。
 - `shared` 不是独立 Project；涉及共享内容时，必须明确具体文件及其所属 Project。
 - 没有受影响的 Project 不需要创建对应任务。
+- 若该 Project 的工程尚未初始化（为空或部分初始化），必须在 Tasks 中登记初始化任务：`Project` 填对应的 `backend` / `frontend` / `testing`，`Type` 填 `bootstrap`，责任 Skill 分别为 `backend-bootstrap` / `frontend-bootstrap` / `test-dev`（空工程方案）；初始化任务先于该工程的业务实施任务。
 
 ### 1.3 Implementation Strategy
 
@@ -212,6 +213,7 @@
 
 | Type | Description |
 |---|---|
+| bootstrap | 工程骨架初始化（`backend-bootstrap` / `frontend-bootstrap` / `test-dev` 空工程方案），仅空或部分初始化的工程使用 |
 | implementation | 功能或技术实现 |
 | integration | 跨模块、跨 Project 或外部系统集成 |
 | testing | 测试用例、自动化测试及测试执行准备 |
@@ -232,8 +234,9 @@
 |---|---|
 | `[ ]` | 待开始 |
 | `[!]` | 进行中 |
-| `[?]` | 阻塞或等待确认 |
+| `[?]` | 阻塞或等待确认（须写明原因与解除/后续动作） |
 | `[x]` | 已完成 |
+| `[-]` | 已取消或不适用，必须说明原因 |
 
 规则：
 
@@ -404,21 +407,10 @@
 
 ## Writing Rules
 
-1. 每项任务必须有唯一 Task ID，在同一 Change 内不得重复使用。
-2. 每项任务必须明确所属 Project、责任 Skill、实施目标、范围和验收条件。
-3. 任务应具备可执行性，避免使用“完成相关开发”“处理接口”等模糊描述。
-4. 任务必须引用相关 Requirement 和 Design，确保实施可追溯。
-5. 多 Project 变更使用同一份 Tasks，不为每个 Project 单独建立业务任务清单。
-6. Project 只允许使用 `frontend`、`backend`、`testing`；共享内容必须明确文件归属。
-7. 任务依赖必须明确，不能将尚未满足的前置条件视为已完成。
-8. 测试任务应从业务需求和设计阶段开始规划，并根据实施依赖安排，不应等开发结束后才临时补充。
-9. 测试工程中的测试策略、自动化测试、执行和报告由 `test-dev` 负责；跨 Project 协调由 `fullstack-dev` 负责。
-10. 任务状态必须反映真实进度，不得因计划完成、代码已提交或文档已编写就标记完成。
-11. 只有完成任务要求并提供必要证据后，才能将任务标记为 `[x]`。
-12. 任务取消、跳过或延期时，必须保留任务记录并说明原因，不得直接删除。
-13. 任务实施过程中发现业务规范或技术设计变化时，应返回对应阶段更新文档。
-14. 不得擅自扩大任务范围，不得将无关重构混入本次变更。
-15. 任务状态只在本文件维护，不得在其他文档中建立重复的任务状态清单。
-16. 所有必需实施任务完成并满足交付条件后，才能进入正式验证阶段。
-17. 任务完成不等于 Change 验收通过，最终结果以 `verification.md` 记录为准。
-18. Change 生命周期状态以 `proposal.md` 为准，Tasks 的 Metadata Status 不得代替 Change 状态。
+任务拆分、依赖与状态管理以 `.claude/skills/spec-driven/references/workflow.md` §5（Tasks）与 `.claude/skills/spec-driven/references/change-structure.md`（任务状态 `[-]` 等）为准。模板使用固定约定：
+
+- 每项任务有唯一 Task ID，明确 Project、责任 Skill、目标、范围、依赖与验收条件。
+- `Project` 取值 `frontend` / `backend` / `testing`；根目录级共享内容用 `shared` 并写明实际文件归属及其所属 Project。
+- 多 Project 变更使用同一份 Tasks，不按 Project 拆分任务清单。
+- 任务状态只在本文件维护；状态定义见 Task Status 表；只有完成条件并提供证据后才标 `[x]`；取消/跳过/延期保留任务并说明原因。
+- 任务完成不等于 Change 验收通过，最终结果以 `verification.md` 为准。
