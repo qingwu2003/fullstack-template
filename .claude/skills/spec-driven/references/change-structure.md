@@ -25,7 +25,7 @@
 
 ## 2. 目录结构
 
-统一使用项目根目录下的 `spec-driven/` 管理业务变更。
+统一使用仓库根（协调根）下的 `spec-driven/` 管理业务变更。
 
 ```text
 spec-driven/

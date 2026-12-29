@@ -31,3 +31,6 @@ target/
 reports/
 test-results/
 .auth/
+
+# 本机工作区映射（路径因机器而异）
+/workspace.config.md

@@ -81,7 +81,7 @@ description: 根据已经确认的 DDD 设计实现 Java 后端业务代码。�
 
 优先检查：
 
-- `CLAUDE.md`
+- `backend/CLAUDE.md`（后端工程说明，按仓库根 `workspace.config.md` 解析 `backend/` 实际目录）
 - `conventions/BACKEND-MODULES.md`
 - `conventions/DDD-CODING-RULES.md`
 - `conventions/BACKEND-ARCHITECTURE-TESTS.md`
@@ -810,7 +810,7 @@ Domain Event 与 Integration Event 的定义、边界、事件收集/发布与�
 
 ## 26. 长会话编辑纪律
 
-长会话后期，工具输出和上下文可能出现偏差。执行代码修改时遵循以下纪律：
+长会话后期，工具输出和上下文可能出现偏差。执行代码修改时遵循以下纪律（以下 `git` 命令均针对 `backend/` 解析后的实际目录，如 `git -C <实际目录> diff`，不要在仓库根执行）：
 
 1. **以最新文件内容为依据**：批量编辑前先 Read 目标区域，或通过 `git diff` 核对，不凭记忆中的行号或内容直接修改。
 2. **输出与预期不符立即停止**：Read、Bash、Edit 等工具返回内容与预期不符时，立即停止后续写入，先核对真实文件状态。

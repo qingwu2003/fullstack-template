@@ -391,7 +391,7 @@ X 类内容不允许擅自迁移。
 
 优先依据：
 
-- 宿主项目 CLAUDE.md。
+- 宿主前端工程根目录的 `CLAUDE.md`（按仓库根 `workspace.config.md` 解析 `frontend/` 实际目录）。
 - `conventions/FRONTEND-MODULES.md`（前端目录结构、归属与边界；原型目录按它重新归属）。
 - `conventions/OPEN-SOURCE-VERSIONS.md`（宿主技术栈与版本基线；F 类工程配置与依赖按本文档 §5.6 单独评估）。
 - 宿主项目实际存在的规范文档。
@@ -438,7 +438,7 @@ X 类内容不允许擅自迁移。
 
 1. 确认本次迁移清单。
 2. 确认所有阻塞性 X 类问题已解决。
-3. 检查宿主 Git 工作区状态。
+3. 检查宿主（前端工程按仓库根 `workspace.config.md` 解析后的实际目录）Git 工作区状态，如 `git -C <实际目录> status`。
 4. 检查宿主是否存在用户未提交修改。
 5. 确认迁移文件的目标位置。
 6. 确认是否涉及 Spec、API 契约或业务规则变化。

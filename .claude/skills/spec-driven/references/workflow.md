@@ -25,7 +25,7 @@
 - Proposal 阶段识别影响范围；后续阶段根据实际调查和设计结果持续校正。
 - Spec 描述统一的业务行为，不按 Project 拆分。
 - Design、Tasks、Apply 和 Verify 必须明确各项工作的 Project 归属。
-- `shared` 不是第四个 Project。涉及共享规范、契约或根目录文件时，必须明确具体文件路径及其维护责任。
+- `shared` 不是第四个 Project。涉及共享规范、契约或仓库根文件时，必须明确具体文件路径及其维护责任。
 - `fullstack-dev` 负责跨 Project 协调，专业 Skill 负责各自领域的具体工作。
 
 ### 2. API 契约事实源
@@ -39,7 +39,7 @@
 
 ### 3. 阶段门禁
 
-- 轻量、标准、重大档的门禁以 `spec-driven/SKILL.md` §5 用户门禁为唯一权威表；本文件负责描述具体执行流程与阶段产物。
+- 轻量、标准、重大档的门禁以 `.claude/skills/spec-driven/SKILL.md` §5 用户门禁为唯一权威表；本文件负责描述具体执行流程与阶段产物。
 - 用户确认应对应明确的阶段产物和决策内容，不能用口头认可替代必要的文档记录。
 - 用户尚未确认的阶段产物不得被标记为已确认。
 - 发现需要调整已确认内容时，先记录变化及原因，再回到对应阶段重新修订和确认。
@@ -50,13 +50,13 @@
 - 目标：理解需求、现有行为、受影响工程及不确定点。
 - 输入：用户需求、缺陷现象或变更目标。
 - 执行动作：
-  - 阅读项目入口说明、相关 conventions（含 `OPEN-SOURCE-VERSIONS.md`、`FRONTEND-MODULES.md`、`BACKEND-MODULES.md`）、正式 `spec-driven/specs/`。
+  - 阅读项目入口说明与工作区映射文件 `workspace.config.md`（位于仓库根目录；若存在）、相关 conventions（含 `OPEN-SOURCE-VERSIONS.md`、`FRONTEND-MODULES.md`、`BACKEND-MODULES.md`）、正式 `spec-driven/specs/`。
   - 阅读 frontend/backend/testing 中相关代码、测试、接口契约和工程文档。
   - 阅读相关历史 Change 和设计档案；历史材料仅作为参考，不自动覆盖现行规范和正式 Spec。
   - 缺陷类工作定位根因，并检查是否存在同类问题；列明发现，不擅自扩大修复范围。
   - 识别业务规则、角色权限、数据归属、状态迁移、接口兼容、失败与恢复场景。
   - 识别可能涉及的 Project、专业 Skill 和跨工程依赖。
-  - 检查相关 Project 的初始化状态（`frontend/`、`backend/`、`testing/` 为空或部分初始化时，记录需要在实施前先完成工程初始化）。
+  - 检查相关 Project 的初始化状态（`frontend/`、`backend/`、`testing/` 解析后的实际目录为空或部分初始化时，记录需要在实施前先完成工程初始化）。
   - 对无法从现有资料确认的事实明确标记为未知，不得根据旧项目经验自行补全。
 - 输出：调查结论，记录到后续 Proposal，不额外制造 Explore 文档。
 - 完成条件：明确问题、现状、受影响 Project、现有行为、未知事项和需要用户决策的内容。

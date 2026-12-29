@@ -58,7 +58,7 @@
 
 ## 3. 顶层结构
 
-`frontend/` 工程的顶层结构：
+`frontend/` 工程的顶层结构（以下路径均相对前端的 Project 根目录，实际路径按工作区映射文件 `workspace.config.md` 解析）：
 
     frontend/
     ├── CLAUDE.md                     # 前端工程入口：技术栈、命令、目录速览，引用本文件
@@ -75,7 +75,7 @@
 说明：
 
 - 默认使用 `src/`；以脚手架实际约定为准。
-- 根目录不存放业务代码；业务代码一律在 `src/` 内，测试代码在 `tests/` 内。
+- 前端工程根目录（即 Project 根）不存放业务代码；业务代码一律在 `src/` 内，测试代码在 `tests/` 内。
 - 环境配置文件（如 `.env.*`）的位置和命名按技术栈约定；不得提交敏感密钥。
 
 ---
@@ -354,7 +354,7 @@
 - 函数命名体现业务动作（如 `listOrders`、`createOrder`、`getOrderDetail`），与契约路径和业务语义对应。
 - 请求参数、响应类型优先由契约生成或声明在 `modules/<domain>/types/`，作为 API 模块出入参类型。
 - 数据转换只在 API 模块与页面之间的明确边界做必要转换，不得擅自改变字段语义。
-- `frontend/API-CONTRACT.md` 是前端对 `conventions/API-FACTS.md` 的消费方视图，位置固定为 `frontend/` 根目录；它是派生视图，不得独立定义或修改后端契约。
+- `frontend/API-CONTRACT.md` 是前端对 `conventions/API-FACTS.md` 的消费方视图，位置固定为前端工程的 Project 根目录（即 `frontend/` 解析后的实际目录）；它是派生视图，不得独立定义或修改后端契约。
 
 API 接入细节、错误处理、认证上下文、分页与文件等特殊请求，遵循 `backend-integration` Skill。
 

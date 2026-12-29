@@ -410,7 +410,7 @@
 任务拆分、依赖与状态管理以 `.claude/skills/spec-driven/references/workflow.md` §5（Tasks）与 `.claude/skills/spec-driven/references/change-structure.md`（任务状态 `[-]` 等）为准。模板使用固定约定：
 
 - 每项任务有唯一 Task ID，明确 Project、责任 Skill、目标、范围、依赖与验收条件。
-- `Project` 取值 `frontend` / `backend` / `testing`；根目录级共享内容用 `shared` 并写明实际文件归属及其所属 Project。
+- `Project` 取值 `frontend` / `backend` / `testing`；仓库根级共享内容用 `shared` 并写明实际文件归属及其所属 Project。
 - 多 Project 变更使用同一份 Tasks，不按 Project 拆分任务清单。
 - 任务状态只在本文件维护；状态定义见 Task Status 表；只有完成条件并提供证据后才标 `[x]`；取消/跳过/延期保留任务并说明原因。
 - 任务完成不等于 Change 验收通过，最终结果以 `verification.md` 为准。

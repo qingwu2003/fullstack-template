@@ -1,6 +1,6 @@
 ---
 name: frontend-bootstrap
-description: 初始化本项目 `frontend/` 的 Vue 3 + Vite 工程骨架。当 `frontend/` 为空或仅有目录、需要创建 Vite 工程、按 FRONTEND-MODULES.md 建 `src/` 最小骨架、配置 ESLint/Prettier 与结构约束、`frontend/CLAUDE.md` 和首页占位时使用。不负责具体页面、组件与业务功能实现，也不负责 Nuxt、SSR、原型同步或 API 契约设计。
+description: 初始化本项目 `frontend/` 的 Vue 3 + Vite 工程骨架。当 `frontend/` 不存在、为空或仅有目录、需要创建 Vite 工程、按 FRONTEND-MODULES.md 建 `src/` 最小骨架、配置 ESLint/Prettier 与结构约束、`frontend/CLAUDE.md` 和首页占位时使用。不负责具体页面、组件与业务功能实现，也不负责 Nuxt、SSR、原型同步或 API 契约设计。
 ---
 
 # Frontend Bootstrap
@@ -21,7 +21,7 @@ description: 初始化本项目 `frontend/` 的 Vue 3 + Vite 工程骨架。当 
 1. `conventions/OPEN-SOURCE-VERSIONS.md`（版本唯一来源）
 2. `conventions/FRONTEND-MODULES.md`（目录、归属、依赖边界、§14 落定事项）
 3. `conventions/API-FACTS.md` 与前端 `API-CONTRACT.md`（若已存在）——只确认消费关系
-4. `frontend/` 现有内容与根目录 `CLAUDE.md`（若存在）
+4. `frontend/` 的实际目录（按工作区映射文件 `workspace.config.md`（位于仓库根目录；若存在）解析）现有内容，与仓库根目录下的 `CLAUDE.md`（若存在）
 
 ## 3. 初始化前确认
 
@@ -66,7 +66,7 @@ description: 初始化本项目 `frontend/` 的 Vue 3 + Vite 工程骨架。当 
 
 ## 9. 初始化流程
 
-1. 读取 §2 与 `frontend/` 现状；已有 `package.json` 按 §10 处理。
+1. 读取 §2，按仓库根 `workspace.config.md` 解析 `frontend/` 的实际目录；实际目录不存在时先创建该目录，已有 `package.json` 按 §10 处理。
 2. 确认 §3 信息。
 3. 检查所需版本均为 `已确认`。
 4. 创建 Vite 工程与依赖锁文件。
@@ -74,7 +74,7 @@ description: 初始化本项目 `frontend/` 的 Vue 3 + Vite 工程骨架。当 
 6. 配置 ESLint / Prettier 与 §6 结构约束。
 7. 创建首页占位页面与一条路由、占位测试与测试 loader。
 8. 创建 `frontend/CLAUDE.md` 与 `API-CONTRACT.md` 占位。
-9. 执行 `npm run lint`、`npm test`、`npm run build`，全部通过方可结束；失败如实报告。
+9. 在 `frontend/` 的实际目录中执行 `npm run lint`、`npm test`、`npm run build`，全部通过方可结束；失败如实报告。
 
 ## 10. 已有工程
 

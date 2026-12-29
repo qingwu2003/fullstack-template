@@ -68,6 +68,7 @@ description: 在 frontend Project 中开发和维护前端页面、组件、路�
 
 优先阅读：
 
+- 仓库根 `workspace.config.md`（若存在；把 `frontend/` 逻辑名解析为实际目录）。
 - `conventions/FRONTEND-MODULES.md`（前端目录结构、代码归属、依赖方向与边界）。
 - `conventions/OPEN-SOURCE-VERSIONS.md`（前端技术栈与依赖版本基线）。
 - `conventions/API-FACTS.md` 与 `frontend/API-CONTRACT.md`（API 契约事实源与消费视图，见 §6）。

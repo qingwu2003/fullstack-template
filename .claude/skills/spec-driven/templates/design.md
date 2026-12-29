@@ -614,7 +614,7 @@ API 契约规则：
 说明：
 
 - 用户确认与技术审核是两件不同的事情。
-- 各档位的 Design 确认要求以 `spec-driven/SKILL.md` §5 用户门禁为唯一权威；轻量/标准未被要求确认时保留 `draft`，不得人为增加确认门禁。
+- 各档位的 Design 确认要求以 `.claude/skills/spec-driven/SKILL.md` §5 用户门禁为唯一权威；轻量/标准未被要求确认时保留 `draft`，不得人为增加确认门禁。
 
 ---
 

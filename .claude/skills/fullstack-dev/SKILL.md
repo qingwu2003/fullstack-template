@@ -44,9 +44,9 @@ description: 项目级全栈开发协调入口，负责协调 frontend、backend
 
 ## 2. 项目结构
 
-默认项目结构：
+默认项目结构（仓库根为协调根，其下为固定资产与文档；`frontend/`、`backend/`、`testing/` 不在仓库根内）：
 
-    my-project/
+    仓库根/
     ├── .claude/
     │   └── skills/
     │       ├── fullstack-dev/
@@ -78,32 +78,36 @@ description: 项目级全栈开发协调入口，负责协调 frontend、backend
     │   │       └── <YYYY-MM-DD-change-id>/
     │   └── ...
     │
-    ├── frontend/
-    ├── backend/
-    └── testing/
+    └── docs/
 
-以上是目标结构示意，不代表所有目录和文件均已创建。
+三个工程不在仓库根内，`frontend/`、`backend/`、`testing/` 是逻辑名，实际路径由工作区映射文件 `workspace.config.md`（位于仓库根目录）给出：
+
+    frontend/    # 前端工程（bootstrap 生成）
+    backend/     # 后端工程（bootstrap 生成）
+    testing/     # 独立测试工程
+
+以上是目标结构示意，不代表所有目录和文件均已创建。`workspace.config.md` 不存在或未列出某个 Project 时，视为该 Project 尚未配置，不得按同名目录猜测。
 
 执行前必须检查实际项目结构，不得假设示例中的文件已经存在。
 
 ### 2.1 目录职责
 
-| 目录 | 职责 |
+| 目录 / 逻辑 Project | 职责 |
 |---|---|
 | `.claude/skills/` | 项目专业 Skills |
 | `conventions/` | 项目级架构、工程规范和通用技术约束 |
 | `spec-driven/` | 全项目统一业务 Spec、Change、Backlog 和归档 |
-| `frontend/` | 前端独立工程 |
-| `backend/` | 后端独立工程 |
-| `testing/` | 独立测试工程 |
+| `frontend/` | 前端独立工程（逻辑名，实际路径见 `workspace.config.md`） |
+| `backend/` | 后端独立工程（逻辑名，实际路径见 `workspace.config.md`） |
+| `testing/` | 独立测试工程（逻辑名，实际路径见 `workspace.config.md`） |
 
 ### 2.2 工程边界
 
-1. 项目根目录是跨工程协调入口。
-2. 前端任务在 `frontend/` 中执行。
-3. 后端任务在 `backend/` 中执行。
-4. 测试任务在 `testing/` 中执行。
-5. 业务 Spec 和 Change 统一存放在根目录 `spec-driven/`。
+1. 仓库根（协调根）是跨工程协调入口。
+2. 前端任务在 `frontend/` 中执行（实际路径按 `workspace.config.md` 解析）。
+3. 后端任务在 `backend/` 中执行（同上）。
+4. 测试任务在 `testing/` 中执行（同上）。
+5. 业务 Spec 和 Change 统一存放在仓库根 `spec-driven/`。
 6. 项目级 conventions 按职责由对应专业 Skill 读取。
 7. 不得将一个 Project 的代码随意放入另一个 Project。
 8. 不得因为跨工程协作而合并三个独立工程。
@@ -294,7 +298,7 @@ description: 项目级全栈开发协调入口，负责协调 frontend、backend
 | Change 文档 | `spec-driven/changes/` | 获取本次变更范围和阶段状态 |
 | 原型及设计资料 | 用户提供或项目文件 | 辅助页面和交互分析 |
 | 工程代码 | frontend/backend/testing | 分析现有实现和工程影响 |
-| 工程初始化状态 | `frontend/`、`backend/`、`testing/` 的实际目录与构建配置 | 判断是否为空或部分初始化，决定是否先调用 bootstrap / 空工程方案 |
+| 工程初始化状态 | `frontend/`、`backend/`、`testing/` 解析后的实际目录与构建配置 | 判断是否为空或部分初始化，决定是否先调用 bootstrap / 空工程方案 |
 | 工程规范 | `conventions/` 及各 Project 文档 | 确定技术约束 |
 | API 契约 | `conventions/API-FACTS.md` | 协调前后端接口 |
 | 专业 Skill 输出 | 对应专业 Skills | 组织后续实施和验证 |
@@ -568,7 +572,7 @@ Design 阶段由 `spec-driven` 统一管理，但具体设计工作由专业 Ski
 
 ### 7.5 任务跟踪
 
-本 Skill 负责跟踪各工程任务的实际状态。任务状态定义、标记规则与更新要求以 `spec-driven/templates/tasks.md` 的 Task Status 为准（`[ ]`、`[!]`、`[?]`、`[x]`、`[-]`），不得另建不一致的状态体系。
+本 Skill 负责跟踪各工程任务的实际状态。任务状态定义、标记规则与更新要求以 `.claude/skills/spec-driven/templates/tasks.md` 的 Task Status 为准（`[ ]`、`[!]`、`[?]`、`[x]`、`[-]`），不得另建不一致的状态体系。
 
 任务状态以实际执行结果为依据；不得因为某个工程的代码已修改就把整个跨工程 Change 标记为完成。
 
@@ -576,7 +580,7 @@ Design 阶段由 `spec-driven` 统一管理，但具体设计工作由专业 Ski
 
 ### 8.1 API 契约
 
-API 契约必须有明确的统一事实源。本模板项目固定以 `conventions/API-FACTS.md` 为唯一正式事实源（后端维护），前端消费视图为 `frontend/API-CONTRACT.md`；不得另选事实源或建立并行契约。
+API 契约必须有明确的统一事实源。本项目固定以 `conventions/API-FACTS.md` 为唯一正式事实源（后端维护），前端消费视图为 `frontend/API-CONTRACT.md`；不得另选事实源或建立并行契约。
 
 协作原则：
 
@@ -657,7 +661,7 @@ Mock 可以用于开发和测试准备，但不能代替真实接口联调。
 涉及后端时：
 
 1. 检查后端工程规范和相关 conventions。
-2. 若 `backend/` 为空或部分初始化（无 `pom.xml`、缺模块或骨架不完整），先调用 `backend-bootstrap` 完成工程初始化，再进入后续步骤。
+2. 若 `backend/` 解析后的实际目录为空或部分初始化（无 `pom.xml`、缺模块或骨架不完整），先调用 `backend-bootstrap` 完成工程初始化，再进入后续步骤。
 3. 根据任务复杂度判断是否需要调用 `ddd-design`。
 4. 完成必要设计并遵循用户确认要求。
 5. 调用 `ddd-coding` 实施后端代码。
@@ -672,7 +676,7 @@ Mock 可以用于开发和测试准备，但不能代替真实接口联调。
 涉及前端时：
 
 1. 检查前端工程规范。
-2. 若 `frontend/` 为空或部分初始化（无 `package.json`、缺基础骨架），先调用 `frontend-bootstrap` 完成工程初始化，再进入后续步骤。
+2. 若 `frontend/` 解析后的实际目录为空或部分初始化（无 `package.json`、缺基础骨架），先调用 `frontend-bootstrap` 完成工程初始化，再进入后续步骤。
 3. 有原型要求时按需调用 `prototype-sync`。
 4. 调用 `feature-dev` 完成页面和功能实现。
 5. 涉及后端接口时调用 `backend-integration`。
@@ -684,7 +688,7 @@ Mock 可以用于开发和测试准备，但不能代替真实接口联调。
 
 涉及测试时：
 
-1. 根据业务 Spec 和验收标准确定测试范围；若 `testing/` 工程为空或部分初始化，由 `test-dev` 先按空工程方案提出测试工程建设方案并完成骨架初始化。
+1. 根据业务 Spec 和验收标准确定测试范围；若 `testing/` 解析后的实际目录为空或部分初始化，由 `test-dev` 先按空工程方案提出测试工程建设方案并完成骨架初始化。
 2. 在需求和设计阶段调用 `test-dev` 参与测试分析。
 3. 调用 `test-dev` 设计测试方案和测试用例。
 4. 准备测试数据和测试环境。
@@ -753,7 +757,7 @@ Mock 可以用于开发和测试准备，但不能代替真实接口联调。
 
 ## 13. Conventions 与项目规范
 
-项目规范位于根目录 `conventions/`，各 Project 也可以维护自己的工程文档。
+项目规范位于仓库根 `conventions/`，各 Project 也可以维护自己的工程文档。
 
 本 Skill 负责识别跨工程适用的规范，不重复定义各专业规范。
 

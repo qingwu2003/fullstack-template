@@ -21,10 +21,10 @@ description: 统一业务变更生命周期管理 Skill。负责需求澄清、�
 |---|---|---|
 | `spec-driven` | 变更生命周期、业务行为基线、门禁、任务记录、验证记录、归档 | proposal / delta specs / tasks / verification |
 | `fullstack-dev` | 识别跨工程影响、拆分与协调前后端及测试、组织联调和端到端验收 | 跨工程协调结果、依赖与联调结论 |
-| `backend-bootstrap` | `backend/` 空工程或部分初始化的工程骨架初始化 | backend 父 POM、模块骨架、架构测试与 `backend/CLAUDE.md` |
+| `backend-bootstrap` | `backend/`（解析后实际目录）空工程或部分初始化的工程骨架初始化 | backend 父 POM、模块骨架、架构测试与 `backend/CLAUDE.md` |
 | `ddd-design` | 后端领域建模与后端技术设计 | 后端设计内容，汇总到当前 Change 的 design.md |
 | `ddd-coding` | 后端编码与后端测试 | backend Project 代码及测试 |
-| `frontend-bootstrap` | `frontend/` 空工程或部分初始化的工程骨架初始化 | frontend Vite 工程骨架、`src/` 最小结构、`frontend/CLAUDE.md` |
+| `frontend-bootstrap` | `frontend/`（解析后实际目录）空工程或部分初始化的工程骨架初始化 | frontend Vite 工程骨架、`src/` 最小结构、`frontend/CLAUDE.md` |
 | `feature-dev` | 前端功能设计与实现 | frontend Project 代码及测试 |
 | `backend-integration` | 前后端 API 契约核对、接口接入和联调 | 接口接入与联调结果 |
 | `prototype-sync` | 将已配置原型项目的增量变更同步到宿主前端实现（未配置原型关系时直接退出） | 原型及同步结果 |
@@ -143,10 +143,10 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 
 按影响范围选择专业 Skill：
 
-- backend：需要领域建模/后端技术设计时调用 `ddd-design`；后端实施调用 `ddd-coding`；`backend/` 工程为空或部分初始化时调用 `backend-bootstrap`。
-- frontend：前端页面、交互和功能实施调用 `feature-dev`；涉及原型同步时调用 `prototype-sync`；`frontend/` 工程为空或部分初始化时调用 `frontend-bootstrap`。
+- backend：需要领域建模/后端技术设计时调用 `ddd-design`；后端实施调用 `ddd-coding`；`backend/` 解析后的实际目录为空或部分初始化时调用 `backend-bootstrap`。
+- frontend：前端页面、交互和功能实施调用 `feature-dev`；涉及原型同步时调用 `prototype-sync`；`frontend/` 解析后的实际目录为空或部分初始化时调用 `frontend-bootstrap`。
 - frontend ↔ backend API：调用 `backend-integration` 核对契约、接入和联调。
-- testing：测试策略、用例、自动化、执行与缺陷验证调用 `test-dev`；`testing/` 工程为空或部分初始化时由 `test-dev` 按空工程方案先行初始化测试工程骨架。
+- testing：测试策略、用例、自动化、执行与缺陷验证调用 `test-dev`；`testing/` 解析后的实际目录为空或部分初始化时由 `test-dev` 按空工程方案先行初始化测试工程骨架。
 - 多 Project 协调：由 `fullstack-dev` 负责识别依赖、组织顺序、跟踪联调与端到端验收。
 
 如果某个 Skill 不存在、不可调用或职责不匹配，停止该专业环节并向用户说明，不得假装已经调用。
@@ -154,7 +154,7 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 ### 4.2 跨 Project 任务规则
 
 - 一个业务 Change 覆盖所有受影响 Project。
-- 每项任务必须标明 `Project`（取值与 `shared` 使用规则见 `spec-driven/templates/tasks.md` Writing Rules），不得用 `shared` 隐藏实际属于某个 Project 的工程任务。
+- 每项任务必须标明 `Project`（取值与 `shared` 使用规则见 `.claude/skills/spec-driven/templates/tasks.md` Writing Rules），不得用 `shared` 隐藏实际属于某个 Project 的工程任务。
 - 任务还应标明责任 Skill、前置依赖、产出、完成条件和验证方式。
 - API 契约变更必须明确契约事实源、变更内容、兼容策略及前后端同步任务。
 - API 契约事实源固定为 `conventions/API-FACTS.md`，不得在不同 Change 中重新选择或建立并行事实源。
@@ -199,7 +199,7 @@ Explore → Proposal → Spec → Design → Tasks → Apply → Verify → Arch
 
 多会话或上下文压缩后，不依赖对话记忆恢复工作：
 
-1. 读取项目入口说明（如 `CLAUDE.md`）和本 Skill。
+1. 读取项目入口说明（如仓库根目录下的 `CLAUDE.md`）、工作区映射文件 `workspace.config.md`（位于仓库根目录；若存在，用于把 `frontend/`、`backend/`、`testing/` 逻辑名解析为实际路径）和本 Skill。
 2. 检查 `spec-driven/changes/` 中进行中的 Change。
 3. 读取相关 Change 的 Proposal、Delta Specs、Design、Tasks、Verification。
 4. 检查相关 Project 的实际代码状态、工作区差异和必要的工程说明。

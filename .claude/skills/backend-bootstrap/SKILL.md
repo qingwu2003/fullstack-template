@@ -1,6 +1,6 @@
 ---
 name: backend-bootstrap
-description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当 `backend/` 为空或仅有目录、需要创建父 POM、应用装配模块、架构测试模块、基础依赖与 `backend/CLAUDE.md` 时使用。不负责业务领域建模、业务代码、数据库设计与业务 API 设计。
+description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当 `backend/` 不存在、为空或仅有目录、需要创建父 POM、应用装配模块、架构测试模块、基础依赖与 `backend/CLAUDE.md` 时使用。不负责业务领域建模、业务代码、数据库设计与业务 API 设计。
 ---
 
 # Backend Bootstrap
@@ -13,7 +13,7 @@ description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当
 - 基础包结构与 `backend/CLAUDE.md`（坐标、模块清单、命令）。
 - ArchUnit 架构测试，并验证 `mvn test` / `mvn package` 真实通过。
 
-不负责业务领域建模（`ddd-design`）、业务代码（`ddd-coding`）、数据库表结构与 SQL 设计、业务 API 契约设计；不修改根目录 `conventions/` 既有规范（除非用户明确要求）。
+不负责业务领域建模（`ddd-design`）、业务代码（`ddd-coding`）、数据库表结构与 SQL 设计、业务 API 契约设计；不修改仓库根 `conventions/` 既有规范（除非用户明确要求）。
 
 ## 2. 开始前必须读取
 
@@ -21,9 +21,9 @@ description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当
 2. `conventions/BACKEND-MODULES.md`（模块划分、分层、依赖方向）
 3. `conventions/DDD-CODING-RULES.md`
 4. `conventions/BACKEND-ARCHITECTURE-TESTS.md`
-5. `backend/` 现有内容与根目录 `CLAUDE.md`（若存在）
+5. `backend/` 的实际目录（按工作区映射文件 `workspace.config.md`（位于仓库根目录；若存在）解析）现有内容，与仓库根目录下的 `CLAUDE.md`（若存在）
 
-规则：只用 `OPEN-SOURCE-VERSIONS.md` 中 `已确认` 的版本；未确认项先询问用户并回填。规范以根目录 `conventions/` 为准，不在 `backend/` 另建副本。
+规则：只用 `OPEN-SOURCE-VERSIONS.md` 中 `已确认` 的版本；未确认项先询问用户并回填。规范以仓库根 `conventions/` 为准，不在 `backend/` 另建副本。
 
 ## 3. 初始化前确认
 
@@ -35,7 +35,7 @@ description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当
     <architecture-tests-module>   # 架构测试模块（test scope，独立 Maven 模块，按 BACKEND-ARCHITECTURE-TESTS.md）
     <business-module>             # 仅当用户本次明确要求初始化时创建（BACKEND-MODULES.md §2.1）
 
-`backend/` 工程根目录需要 `pom.xml`、`CLAUDE.md`；模块内目录与分层以 `BACKEND-MODULES.md` §5、`BACKEND-ARCHITECTURE-TESTS.md` 为准，本 Skill 不重复定义。只创建已确认模块需要的目录，不预建业务子包、聚合、实体或 Repository。基础包名由用户确认。
+`backend/` 解析后的工程根目录需要 `pom.xml`、`CLAUDE.md`；模块内目录与分层以 `BACKEND-MODULES.md` §5、`BACKEND-ARCHITECTURE-TESTS.md` 为准，本 Skill 不重复定义。只创建已确认模块需要的目录，不预建业务子包、聚合、实体或 Repository。基础包名由用户确认。
 
 ## 5. 依赖与配置
 
@@ -51,12 +51,12 @@ description: 初始化本项目 `backend/` 的 Java/Maven DDD 工程骨架。当
 
 ## 7. 初始化流程
 
-1. 读取 §2 文件，分析 `backend/` 现有内容；已存在 `pom.xml` 按 §8 处理。
+1. 读取 §2 文件，按仓库根 `workspace.config.md` 解析 `backend/` 的实际目录；实际目录不存在时先创建该目录，已有 `pom.xml` 按 §8 处理。
 2. 确认 §3 信息，缺失关键项先问。
 3. 检查所需版本均为 `已确认`。
 4. 创建父 POM、模块目录与最小包结构、基础依赖与公共插件。
 5. 创建架构测试与 `backend/CLAUDE.md`。
-6. 执行 `mvn test` 与 `mvn package`，确认通过；失败则如实报告。
+6. 在 `backend/` 的实际目录中执行 `mvn test` 与 `mvn package`，确认通过；失败则如实报告。
 
 ## 8. 已有工程
 

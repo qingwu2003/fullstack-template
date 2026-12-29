@@ -55,7 +55,7 @@ description: 负责 frontend 与 backend 之间的 API 契约核对、接口接�
 
 开始工作前，检查 frontend 和 backend 两侧的实际工程结构、项目规范及接口实现。
 
-项目级规范以根目录 `conventions/` 为准：
+frontend、backend 实际目录按仓库根 `workspace.config.md`（若存在）解析逻辑名；项目级规范以仓库根 `conventions/` 为准：
 
 - `conventions/FRONTEND-MODULES.md`：前端目录结构、代码归属、依赖边界，API 模块组织以它为准。
 - `conventions/API-FACTS.md`：后端对外 API 契约唯一事实源（权威说明见 §3.1）。
